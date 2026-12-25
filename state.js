@@ -2,11 +2,35 @@
   'use strict';
   const TASK_KEY = 'tohoku-wagyu-2027-tasks-v1';
   const BRANCH_KEY = 'tohoku-wagyu-2027-branches-v1';
+  const THEME_KEY = 'tohoku-wagyu-2027-theme-v1';
+  const THEMES = {
+    ginzan: { id: 'ginzan', color: '#142238' },
+    date:   { id: 'date',   color: '#112f27' },
+    wagyu:  { id: 'wagyu',  color: '#361b17' }
+  };
 
   window.TripState = {
+    themes: THEMES,
     resolveDay(hash, days) {
       const id = String(hash || '').replace(/^#/, '');
       return days.some(d => d.id === id) ? id : days[0].id;
+    },
+    readTheme(storage, search) {
+      try {
+        const q = new URLSearchParams(search || '').get('theme');
+        if (q && THEMES[q]) return q;
+      } catch (_) {}
+      try {
+        const saved = storage && storage.getItem(THEME_KEY);
+        if (saved && THEMES[saved]) return saved;
+      } catch (_) {}
+      return 'ginzan';
+    },
+    saveTheme(storage, themeId) {
+      if (!THEMES[themeId]) return;
+      try {
+        if (storage) storage.setItem(THEME_KEY, themeId);
+      } catch (_) {}
     },
     mapUrl(query) {
       return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);

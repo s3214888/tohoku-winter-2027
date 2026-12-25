@@ -1,16 +1,31 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="ginzan">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#284c5a">
+  <meta name="theme-color" content="#142238" id="meta-theme-color">
   <meta name="description" content="2027 東北雪國・和牛海鮮滅絕計畫｜仙台、松島、銀山溫泉、藏王樹冰、山寺、上山溫泉 10 天 9 夜四人互動旅遊手帳。">
   <title>2027 東北雪國・和牛海鮮滅絕計畫｜仙台山形 10 日手帳</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20261225-v1">
-  <script defer src="./data.js?v=20261225-v1"></script>
-  <script defer src="./state.js?v=20261225-v1"></script>
-  <script defer src="./app.js?v=20261225-v1"></script>
+  <script>
+    (function () {
+      var valid = { ginzan: '#142238', date: '#112f27', wagyu: '#361b17' };
+      var t = 'ginzan';
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        var saved = localStorage.getItem('tohoku-wagyu-2027-theme-v1');
+        if (q && valid[q]) t = q;
+        else if (saved && valid[saved]) t = saved;
+      } catch (_) {}
+      document.documentElement.dataset.theme = t;
+      var m = document.getElementById('meta-theme-color');
+      if (m) m.setAttribute('content', valid[t]);
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=20261225-themes">
+  <script defer src="./data.js?v=20261225-themes"></script>
+  <script defer src="./state.js?v=20261225-themes"></script>
+  <script defer src="./app.js?v=20261225-themes"></script>
 </head>
 <body>
   <a href="#itinerary" class="skip-link">跳至每日行程</a>
@@ -26,7 +41,17 @@
       <a href="#checklist">行前待辦</a>
       <a class="nav-vote-pill" href="https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner" target="_blank" rel="noopener noreferrer">🗳️ Day 9 慶功投票 ↗</a>
     </nav>
-    <span class="edition">TOHOKU 10D / 2027</span>
+    <div class="theme-switcher header-themes" role="group" aria-label="切換視覺主題">
+      <button type="button" class="theme-pill" data-theme-pick="ginzan" aria-pressed="true" title="銀山雪夜・深紺暖琥珀">
+        <span class="swatch swatch-ginzan"></span><span>銀山雪夜</span>
+      </button>
+      <button type="button" class="theme-pill" data-theme-pick="date" aria-pressed="false" title="伊達政宗・墨綠新月赤金">
+        <span class="swatch swatch-date"></span><span>伊達墨綠</span>
+      </button>
+      <button type="button" class="theme-pill" data-theme-pick="wagyu" aria-pressed="false" title="和牛炭火・赤陶朱紅">
+        <span class="swatch swatch-wagyu"></span><span>和牛朱紅</span>
+      </button>
+    </div>
   </header>
 
   <main id="top">
@@ -35,56 +60,116 @@
         <svg viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#cfe2ec"/>
-              <stop offset="65%" stop-color="#eaf2f4"/>
-              <stop offset="100%" stop-color="#fbfaf6"/>
+              <stop offset="0%" style="stop-color:var(--svg-sky-1)"/>
+              <stop offset="60%" style="stop-color:var(--svg-sky-2)"/>
+              <stop offset="100%" style="stop-color:var(--svg-sky-3)"/>
             </linearGradient>
             <linearGradient id="zaoMt" x1="0" y1="0" x2="0.2" y2="1">
-              <stop offset="0%" stop-color="#8caab8"/>
-              <stop offset="100%" stop-color="#d8e5e9"/>
+              <stop offset="0%" style="stop-color:var(--svg-mt-1)"/>
+              <stop offset="100%" style="stop-color:var(--svg-mt-2)"/>
             </linearGradient>
             <linearGradient id="frontRidge" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#b5cbd3"/>
-              <stop offset="100%" stop-color="#eef4f5"/>
+              <stop offset="0%" style="stop-color:var(--svg-ridge-1)"/>
+              <stop offset="100%" style="stop-color:var(--svg-ridge-2)"/>
             </linearGradient>
-            <pattern id="snowDots" width="140" height="120" patternUnits="userSpaceOnUse">
-              <circle cx="24" cy="22" r="2.2" fill="#ffffff" opacity=".85"/>
-              <circle cx="96" cy="54" r="1.5" fill="#ffffff" opacity=".7"/>
-              <circle cx="62" cy="96" r="1.9" fill="#ffffff" opacity=".8"/>
-              <circle cx="122" cy="18" r="1.2" fill="#ffffff" opacity=".6"/>
+            <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color:var(--svg-glow);stop-opacity:.65"/>
+              <stop offset="55%" style="stop-color:var(--svg-glow);stop-opacity:.18"/>
+              <stop offset="100%" style="stop-color:var(--svg-glow);stop-opacity:0"/>
+            </radialGradient>
+            <pattern id="snowDots" width="150" height="130" patternUnits="userSpaceOnUse">
+              <circle cx="24" cy="22" r="2.2" fill="#ffffff" opacity=".78"/>
+              <circle cx="98" cy="54" r="1.5" fill="#ffffff" opacity=".55"/>
+              <circle cx="62" cy="96" r="1.9" fill="#ffffff" opacity=".68"/>
+              <circle cx="130" cy="20" r="1.2" fill="#ffffff" opacity=".5"/>
+              <circle cx="42" cy="68" r="1.1" fill="#ffffff" opacity=".4"/>
             </pattern>
             <g id="juhyo">
-              <path d="M0 0 C-14 10 -18 28 -14 48 C-22 64 -20 88 -12 104 L14 104 C22 86 20 62 12 46 C18 26 12 8 0 0 Z" fill="#f7fbfc"/>
-              <path d="M0 0 C5 14 7 34 3 52 C9 70 8 88 2 104 L14 104 C22 86 20 62 12 46 C18 26 12 8 0 0 Z" fill="#d5e4e9"/>
+              <path d="M0 0 C-14 10 -18 28 -14 48 C-22 64 -20 88 -12 104 L14 104 C22 86 20 62 12 46 C18 26 12 8 0 0 Z" style="fill:var(--svg-juhyo-1)"/>
+              <path d="M0 0 C5 14 7 34 3 52 C9 70 8 88 2 104 L14 104 C22 86 20 62 12 46 C18 26 12 8 0 0 Z" style="fill:var(--svg-juhyo-2)"/>
+            </g>
+            <g id="gasLantern">
+              <circle cx="1" cy="9" r="34" fill="url(#amberGlow)"/>
+              <rect x="0" y="12" width="2.6" height="46" style="fill:var(--svg-post)"/>
+              <path d="M-9 2 L11 2 L8 -3 L-6 -3 Z" style="fill:var(--svg-post)"/>
+              <rect x="-7" y="2" width="16" height="16" rx="3" style="fill:var(--svg-lantern)"/>
+              <rect x="-3" y="5" width="8" height="10" rx="2" fill="#fff7dc" opacity=".88"/>
             </g>
           </defs>
+
           <rect width="1440" height="640" fill="url(#skyGrad)"/>
-          <!-- Winter Sun / Moon -->
-          <circle cx="1140" cy="142" r="56" fill="#eed8a6" opacity=".78"/>
-          <circle cx="1140" cy="142" r="78" fill="#eed8a6" opacity=".2"/>
-          <!-- Distant Zao & Yamagata Peaks -->
-          <path d="M540 460 L820 150 L1060 410 L1220 220 L1460 480 V640 H500 Z" fill="url(#zaoMt)"/>
-          <path d="M685 300 L820 150 L955 298 L885 268 L845 295 L815 245 L770 302 L735 280 Z" fill="#f8fbfb"/>
-          <path d="M1110 348 L1220 220 L1350 360 L1275 322 L1228 340 L1195 296 Z" fill="#f8fbfb"/>
-          <!-- Soft Snow Slope -->
-          <path d="M0 490 Q360 430 760 475 T1440 450 V640 H0 Z" fill="url(#frontRidge)"/>
-          <!-- Juhyo Snow Monsters on Right -->
-          <use href="#juhyo" transform="translate(1015 375) scale(.9)"/>
-          <use href="#juhyo" transform="translate(1075 358) scale(1.15)"/>
-          <use href="#juhyo" transform="translate(1150 385) scale(.82)"/>
-          <use href="#juhyo" transform="translate(1245 365) scale(1.05)"/>
-          <use href="#juhyo" transform="translate(1320 390) scale(.78)"/>
-          <!-- Subtle Ginzan Warm Lantern Accent -->
-          <g transform="translate(918 416)" opacity=".92">
-            <rect x="0" y="10" width="2.5" height="44" fill="#46636d"/>
-            <rect x="-7" y="0" width="16" height="18" rx="3" fill="#e6b662"/>
-            <circle cx="1" cy="9" r="18" fill="#e6b662" opacity=".22"/>
+
+          <!-- Theme 1 (Ginzan): Warm Full Snow Moon + Atmospheric Glow -->
+          <g class="motif motif-ginzan">
+            <circle cx="1145" cy="140" r="115" fill="url(#amberGlow)"/>
+            <circle cx="1145" cy="140" r="46" fill="#fbe2a8" opacity=".92"/>
           </g>
+
+          <!-- Theme 2 (Date Masamune): Golden Crescent Moon (三日月) -->
+          <g class="motif motif-date">
+            <circle cx="1145" cy="148" r="128" fill="url(#amberGlow)"/>
+            <path d="M1112 88 A66 66 0 1 0 1206 178 A50 50 0 1 1 1112 88 Z" fill="#efc356" opacity=".95"/>
+            <path d="M980 230 Q1140 205 1380 242" fill="none" stroke="#d9a63a" stroke-width="1.2" opacity=".32"/>
+          </g>
+
+          <!-- Theme 3 (Wagyu Ember): Crimson Sun Seal + Warm Charcoal Horizon -->
+          <g class="motif motif-wagyu">
+            <circle cx="1145" cy="155" r="145" fill="url(#amberGlow)"/>
+            <circle cx="1145" cy="155" r="56" fill="#df6140" opacity=".86"/>
+            <circle cx="1145" cy="155" r="68" fill="none" stroke="#f4b266" stroke-width="1.5" opacity=".45"/>
+          </g>
+
+          <!-- Distant Zao & Yamagata Peaks -->
+          <path d="M520 465 L815 152 L1065 412 L1225 218 L1460 480 V640 H480 Z" fill="url(#zaoMt)"/>
+          <path d="M680 302 L815 152 L952 298 L884 268 L842 295 L812 245 L768 302 L732 280 Z" style="fill:var(--svg-cap)" opacity=".88"/>
+          <path d="M1115 348 L1225 218 L1352 360 L1278 322 L1230 340 L1198 296 Z" style="fill:var(--svg-cap)" opacity=".85"/>
+
+          <!-- Front Snow Slope -->
+          <path d="M0 492 Q360 434 760 478 T1440 452 V640 H0 Z" fill="url(#frontRidge)"/>
+
+          <!-- Juhyo Snow Monsters -->
+          <use href="#juhyo" transform="translate(1015 375) scale(.9)"/>
+          <use href="#juhyo" transform="translate(1078 358) scale(1.14)"/>
+          <use href="#juhyo" transform="translate(1152 385) scale(.82)"/>
+          <use href="#juhyo" transform="translate(1248 366) scale(1.04)"/>
+          <use href="#juhyo" transform="translate(1322 390) scale(.78)"/>
+
+          <!-- Theme 1 Extra: Row of Warm Ginzan Gas Lanterns -->
+          <g class="motif motif-ginzan">
+            <use href="#gasLantern" transform="translate(868 424) scale(.84)"/>
+            <use href="#gasLantern" transform="translate(932 414) scale(1.02)"/>
+            <use href="#gasLantern" transform="translate(988 430) scale(.76)"/>
+          </g>
+
+          <!-- Theme 2 Extra: Subtle Gold Lantern + Pine Accent -->
+          <g class="motif motif-date">
+            <use href="#gasLantern" transform="translate(924 418) scale(.95)"/>
+          </g>
+
+          <!-- Theme 3 Extra: Rising Warm Charcoal Embers -->
+          <g class="motif motif-wagyu">
+            <circle cx="880" cy="430" r="3.2" fill="#ffbe6b" opacity=".9"/>
+            <circle cx="920" cy="395" r="2.2" fill="#ff9452" opacity=".82"/>
+            <circle cx="958" cy="442" r="3.8" fill="#ffd28a" opacity=".88"/>
+            <circle cx="1010" cy="340" r="2.4" fill="#ffae5c" opacity=".75"/>
+            <circle cx="1185" cy="310" r="2.8" fill="#ffc477" opacity=".78"/>
+            <circle cx="1275" cy="335" r="2.1" fill="#ff9452" opacity=".72"/>
+            <use href="#gasLantern" transform="translate(924 418) scale(.96)"/>
+          </g>
+
           <rect width="1440" height="640" fill="url(#snowDots)"/>
         </svg>
       </div>
       <div class="hero-content">
-        <div class="eyebrow">TOHOKU SNOW · WAGYU &amp; SEAFOOD EXPEDITION</div>
+        <div class="hero-top-row">
+          <div class="eyebrow">TOHOKU SNOW · WAGYU &amp; SEAFOOD EXPEDITION</div>
+          <div class="hero-theme-bar" role="group" aria-label="快速切換東北配色主題">
+            <span class="hero-theme-label">🎨 風格預覽：</span>
+            <button type="button" class="theme-pill is-hero" data-theme-pick="ginzan" aria-pressed="true">🏮 銀山雪夜</button>
+            <button type="button" class="theme-pill is-hero" data-theme-pick="date" aria-pressed="false">🌙 伊達墨綠</button>
+            <button type="button" class="theme-pill is-hero" data-theme-pick="wagyu" aria-pressed="false">🥩 和牛朱紅</button>
+          </div>
+        </div>
         <p class="hero-kicker">家煌・如如・朝振・阿越｜四人的雪國大冒險</p>
         <h1 id="hero-title">2027 東北雪國<span>和牛海鮮滅絕計畫<span class="title-star">❄</span></span></h1>
         <p class="hero-description">從松島灣牡蠣與仙台厚切牛舌，一路深入銀山雪夜、藏王樹冰、山寺雪階與上山暖湯。每日動線、交通攻略、已訂餐廳與彈性分流一頁掌握。</p>
@@ -181,7 +266,7 @@
         <div class="checklist-intro">
           <span class="eyebrow">BEFORE WE FLY</span>
           <h2 id="checklist-title">出發前把紅線<br>一件件搞定。</h2>
-          <p style="margin-top:10px;color:#3d5560;font-size:14px;">勾選狀態自動儲存在你自己的手機瀏覽器中，方便出發前逐項點名確認。</p>
+          <p class="checklist-lead">勾選狀態自動儲存在你自己的手機瀏覽器中，方便出發前逐項點名確認。</p>
           <div class="progress-top"><strong id="task-count">0 / 0</strong><span>項已完成</span></div>
           <div class="progress-track" role="progressbar" aria-label="待辦完成進度" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="task-progress">
             <span id="progress-fill"></span>

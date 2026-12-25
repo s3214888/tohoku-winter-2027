@@ -52,6 +52,22 @@
   const checked = new Set(loadedTasks.ids);
   let storageOk = loadedTasks.ok;
   const savedBranches = storage ? state.readBranches(storage) : {};
+  let activeTheme = state.readTheme(storage, location.search);
+
+  function applyTheme(themeId, persist) {
+    if (!state.themes[themeId]) return;
+    activeTheme = themeId;
+    document.documentElement.dataset.theme = themeId;
+    const meta = $('meta-theme-color');
+    if (meta) meta.setAttribute('content', state.themes[themeId].color);
+    document.querySelectorAll('[data-theme-pick]').forEach(btn => {
+      const on = btn.dataset.themePick === themeId;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    if (persist) state.saveTheme(storage, themeId);
+  }
+  applyTheme(activeTheme, false);
 
   let activeDayId = state.resolveDay(location.hash, trip.days);
 
@@ -221,8 +237,13 @@
     }
   }
 
-  // Event delegation for Day buttons & Branch switchers
+  // Event delegation for Theme switcher, Day buttons & Branch switchers
   document.addEventListener('click', e => {
+    const themeBtn = e.target.closest('[data-theme-pick]');
+    if (themeBtn) {
+      applyTheme(themeBtn.dataset.themePick, true);
+      return;
+    }
     const dayBtn = e.target.closest('[data-day]');
     if (dayBtn && !dayBtn.disabled) {
       selectDay(dayBtn.dataset.day, dayBtn.classList.contains('page-btn'));
