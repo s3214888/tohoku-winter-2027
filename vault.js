@@ -2,10 +2,13 @@
   'use strict';
 
   const VAULT_STORAGE_KEY = 'tohoku-wagyu-2027-vault-k-v1';
-  const VAULT_URL = './vault.enc.json?v=20261226-vault2';
+  const VAULT_VER = '20261226-vault3';
+  const VAULT_URL = './vault.enc.json?v=' + VAULT_VER;
 
   let envelopeCache = null;
+  let aesKeyCache = null;
   let decryptedData = null;
+  const proofUrlCache = new Map();
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -55,7 +58,14 @@
     const jsonStr = new TextDecoder().decode(plainBuf);
     const parsed = JSON.parse(jsonStr);
     if (!parsed || !parsed.items) throw new Error('憑證格式錯誤');
-    return parsed;
+    return { aesKey, data: parsed };
+  }
+
+  function revokeProofUrls() {
+    for (const url of proofUrlCache.values()) {
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }
+    proofUrlCache.clear();
   }
 
   function matchEventVaultId(dayId, title) {
@@ -80,7 +90,7 @@
 
   window.TripVault = {
     isUnlocked() {
-      return Boolean(decryptedData && decryptedData.items);
+      return Boolean(decryptedData && decryptedData.items && aesKeyCache);
     },
     getItem(id) {
       if (!decryptedData || !decryptedData.items || !id) return null;
@@ -91,10 +101,34 @@
       return Object.keys(decryptedData.items).length;
     },
     matchEventVaultId,
+    async loadProofImageUrl(id) {
+      if (!this.isUnlocked()) throw new Error('請先解鎖團員憑證');
+      const item = this.getItem(id);
+      if (!item || !item.proofImage) throw new Error('此項目尚無原信憑證圖');
+      if (proofUrlCache.has(id)) return proofUrlCache.get(id);
+
+      const res = await fetch('./' + item.proofImage + '?v=' + VAULT_VER);
+      if (!res.ok) throw new Error('無法讀取加密憑證圖（HTTP ' + res.status + '）');
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.length <= 28) throw new Error('憑證圖格式異常');
+      const iv = buf.subarray(0, 12);
+      const ct = buf.subarray(12);
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        aesKeyCache,
+        ct
+      );
+      const blob = new Blob([plainBuf], { type: 'image/webp' });
+      const blobUrl = URL.createObjectURL(blob);
+      proofUrlCache.set(id, blobUrl);
+      return blobUrl;
+    },
     async unlock(passphrase, remember, storage) {
       const clean = String(passphrase || '').trim();
       if (!clean) throw new Error('請輸入團員解鎖密碼');
-      const data = await decryptWithPassphrase(clean);
+      const { aesKey, data } = await decryptWithPassphrase(clean);
+      revokeProofUrls();
+      aesKeyCache = aesKey;
       decryptedData = data;
       if (storage) {
         try {
@@ -110,15 +144,21 @@
       try { saved = storage.getItem(VAULT_STORAGE_KEY) || ''; } catch (_) {}
       if (!saved) return false;
       try {
-        decryptedData = await decryptWithPassphrase(saved);
+        const { aesKey, data } = await decryptWithPassphrase(saved);
+        revokeProofUrls();
+        aesKeyCache = aesKey;
+        decryptedData = data;
         return true;
       } catch (_) {
         try { storage.removeItem(VAULT_STORAGE_KEY); } catch (__) {}
+        aesKeyCache = null;
         decryptedData = null;
         return false;
       }
     },
     lock(storage) {
+      revokeProofUrls();
+      aesKeyCache = null;
       decryptedData = null;
       if (storage) {
         try { storage.removeItem(VAULT_STORAGE_KEY); } catch (_) {}

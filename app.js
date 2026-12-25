@@ -402,34 +402,33 @@
     $('staff-party').textContent = item.jpParty || '';
     $('staff-phrase').textContent = item.jpPhrase || '';
 
-    // Official link + Gmail direct links bar
+    // Primary Visual Proof Image button (+ optional snow-day contact link only)
     const proofLinks = [];
+    if (item.proofImage) {
+      proofLinks.push('<button type="button" class="staff-proof-btn" data-proof-open="' + escapeHtml(vaultId) + '">🖼️ 查看原始確認信憑證圖（離線可放大）</button>');
+    }
     if (item.officialUrl) {
-      proofLinks.push('<a class="staff-proof-link is-official" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.officialUrl) + '">' + escapeHtml(item.officialUrlLabel || '🔗 官方預約憑證頁 ↗') + '</a>');
+      proofLinks.push('<a class="staff-proof-link is-official" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.officialUrl) + '">' + escapeHtml(item.officialUrlLabel || '💬 聯繫窗口 ↗') + '</a>');
     }
     const emails = Array.isArray(item.emails) ? item.emails : [];
-    if (emails.length && emails[0].gmailUrl) {
-      proofLinks.push('<a class="staff-proof-link" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(emails[0].gmailUrl) + '">📨 直開 Gmail 原始確認信 ↗</a>');
-    }
     const proofBar = $('staff-proof-bar');
     if (proofBar) {
       proofBar.innerHTML = proofLinks.join('');
       proofBar.hidden = proofLinks.length === 0;
     }
 
-    // Embedded Verbatim Original Email(s) — works 100% offline!
+    // Embedded Verbatim Original Email Text — works 100% offline!
     const emailsWrap = $('staff-emails-wrap');
     if (emailsWrap) {
       if (emails.length) {
         emailsWrap.innerHTML =
           '<details class="staff-email-fold">' +
-            '<summary class="staff-email-summary">📧 展開原始確認信全文（' + emails.length + ' 封・離線也可查驗）</summary>' +
+            '<summary class="staff-email-summary">📧 展開原始確認信文字（' + emails.length + ' 封・可選取複製）</summary>' +
             '<div class="staff-email-list">' +
               emails.map(em =>
                 '<div class="staff-email-item">' +
                   '<div class="staff-email-head">' +
                     '<strong>' + escapeHtml(em.label || '原始確認信') + '</strong>' +
-                    (em.gmailUrl ? '<a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(em.gmailUrl) + '">Gmail 原信 ↗</a>' : '') +
                   '</div>' +
                   '<div class="staff-email-meta">' +
                     '<div><span>From:</span> ' + escapeHtml(em.from) + '</div>' +
@@ -459,10 +458,63 @@
     document.body.style.overflow = 'hidden';
   }
 
+  async function openProofLightbox(vaultId) {
+    const modal = $('proof-modal');
+    const img = $('proof-img');
+    const loading = $('proof-loading');
+    const zoomBtn = $('proof-zoom-btn');
+    const dlLink = $('proof-download-link');
+    const item = vault && vault.getItem(vaultId);
+    if (!modal || !item) return;
+
+    $('proof-modal-title').textContent = (item.jpTitle || '原始確認信') + '｜原信憑證圖';
+    img.hidden = true;
+    img.classList.remove('is-zoomed');
+    zoomBtn.textContent = '🔍 放大';
+    loading.textContent = '⏳ 本機 AES-256 解密原信憑證圖中…';
+    loading.hidden = false;
+    modal.hidden = false;
+
+    try {
+      const blobUrl = await vault.loadProofImageUrl(vaultId);
+      img.src = blobUrl;
+      img.alt = (item.jpTitle || '') + ' 原始確認信憑證圖';
+      dlLink.href = blobUrl;
+      dlLink.download = vaultId + '-confirmation.webp';
+      img.hidden = false;
+      loading.hidden = true;
+    } catch (ex) {
+      loading.textContent = '⚠️ ' + (ex && ex.message ? ex.message : '憑證圖載入失敗，請確認網路或重新解鎖。');
+    }
+  }
+
+  function closeProofLightbox() {
+    const modal = $('proof-modal');
+    if (modal) modal.hidden = true;
+    if ($('staff-modal') && $('staff-modal').hidden) {
+      document.body.style.overflow = '';
+    }
+  }
+
   function closeAllModals() {
+    if ($('proof-modal')) $('proof-modal').hidden = true;
     if ($('vault-modal')) $('vault-modal').hidden = true;
     if ($('staff-modal')) $('staff-modal').hidden = true;
     document.body.style.overflow = '';
+  }
+
+  if ($('proof-zoom-btn')) {
+    $('proof-zoom-btn').addEventListener('click', () => {
+      const img = $('proof-img');
+      if (!img || img.hidden) return;
+      const zoomed = img.classList.toggle('is-zoomed');
+      $('proof-zoom-btn').textContent = zoomed ? '🔎 還原' : '🔍 放大';
+    });
+  }
+  if ($('proof-img')) {
+    $('proof-img').addEventListener('click', () => {
+      if ($('proof-zoom-btn')) $('proof-zoom-btn').click();
+    });
   }
 
   if ($('vault-eye-btn')) {
@@ -535,6 +587,15 @@
       copyText(copyEl.dataset.copy);
       return;
     }
+    const proofOpen = e.target.closest('[data-proof-open]');
+    if (proofOpen) {
+      openProofLightbox(proofOpen.dataset.proofOpen);
+      return;
+    }
+    if (e.target.closest('[data-proof-close]') || e.target.id === 'proof-modal') {
+      closeProofLightbox();
+      return;
+    }
     const staffBtn = e.target.closest('[data-staff-open]');
     if (staffBtn) {
       openStaffModal(staffBtn.dataset.staffOpen);
@@ -580,7 +641,10 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeAllModals();
+    if (e.key === 'Escape') {
+      if ($('proof-modal') && !$('proof-modal').hidden) closeProofLightbox();
+      else closeAllModals();
+    }
   });
 
   window.addEventListener('hashchange', () => {

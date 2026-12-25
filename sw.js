@@ -1,16 +1,32 @@
-/* Offline-ready Service Worker (Network-First with Cache Fallback) */
-const CACHE_NAME = 'tohoku-winter-2027-v3';
+/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof Precache) */
+const CACHE_NAME = 'tohoku-winter-2027-v4';
+const VER = '20261226-vault3';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './styles.css?v=20261226-vault2',
-  './data.js?v=20261226-vault2',
-  './state.js?v=20261226-vault2',
-  './vault.js?v=20261226-vault2',
-  './app.js?v=20261226-vault2',
-  './vault.enc.json?v=20261226-vault2',
+  './styles.css?v=' + VER,
+  './data.js?v=' + VER,
+  './state.js?v=' + VER,
+  './vault.js?v=' + VER,
+  './app.js?v=' + VER,
+  './vault.enc.json?v=' + VER,
   './favicon.svg',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './proofs/flight-go.enc?v=' + VER,
+  './proofs/flight-back.enc?v=' + VER,
+  './proofs/hotel-grandbach.enc?v=' + VER,
+  './proofs/hotel-richmond.enc?v=' + VER,
+  './proofs/hotel-tsukioka.enc?v=' + VER,
+  './proofs/hotel-dormy.enc?v=' + VER,
+  './proofs/res-kotora.enc?v=' + VER,
+  './proofs/res-niomaru.enc?v=' + VER,
+  './proofs/res-osashimi.enc?v=' + VER,
+  './proofs/res-tsukasa.enc?v=' + VER,
+  './proofs/res-shinonome.enc?v=' + VER,
+  './proofs/res-zaotaxi.enc?v=' + VER,
+  './proofs/res-uokigaruni.enc?v=' + VER,
+  './proofs/res-kyosen.enc?v=' + VER,
+  './proofs/res-kaku.enc?v=' + VER
 ];
 
 self.addEventListener('install', event => {

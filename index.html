@@ -26,11 +26,11 @@
       if (m) m.setAttribute('content', valid[t]);
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261226-vault2">
-  <script defer src="./data.js?v=20261226-vault2"></script>
-  <script defer src="./state.js?v=20261226-vault2"></script>
-  <script defer src="./vault.js?v=20261226-vault2"></script>
-  <script defer src="./app.js?v=20261226-vault2"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226-vault3">
+  <script defer src="./data.js?v=20261226-vault3"></script>
+  <script defer src="./state.js?v=20261226-vault3"></script>
+  <script defer src="./vault.js?v=20261226-vault3"></script>
+  <script defer src="./app.js?v=20261226-vault3"></script>
 </head>
 <body>
   <a href="#itinerary" class="skip-link">跳至每日行程</a>
@@ -391,6 +391,24 @@
         <ul id="staff-details"></ul>
       </div>
       <button type="button" class="staff-close-big" data-modal-close>關閉出示卡</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Encrypted Email Proof Image Lightbox -->
+  <div class="modal-backdrop is-proof" id="proof-modal" hidden role="dialog" aria-modal="true" aria-labelledby="proof-modal-title">
+    <div class="proof-shell">
+      <div class="proof-toolbar">
+        <strong id="proof-modal-title">原始確認信憑證圖</strong>
+        <div class="proof-toolbar-actions">
+          <button type="button" class="proof-tool-btn" id="proof-zoom-btn">🔍 放大</button>
+          <a class="proof-tool-btn" id="proof-download-link" download="confirmation-proof.webp" href="#">💾 儲存</a>
+          <button type="button" class="proof-tool-btn is-close" data-proof-close>✕ 返回</button>
+        </div>
+      </div>
+      <div class="proof-stage" id="proof-stage">
+        <p class="proof-loading" id="proof-loading">⏳ 本機解密原信憑證圖中…</p>
+        <img id="proof-img" class="proof-img" alt="原始確認信截圖憑證" hidden>
+      </div>
     </div>
   </div>
 
