@@ -981,3 +981,56 @@ p { overflow-wrap: anywhere; }
   .staff-card { padding: 18px 16px 16px; border-radius: 16px; }
   .staff-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Embedded Verbatim Original Confirmation Email Viewer inside Show-to-Staff Modal */
+.staff-proof-bar {
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;
+}
+.staff-proof-bar[hidden] { display: none; }
+.staff-proof-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 700;
+  background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
+  transition: background .15s, border-color .15s;
+}
+.staff-proof-link:hover { background: #e2e8f0; border-color: var(--blue); color: var(--blue); }
+.staff-proof-link.is-official {
+  background: var(--gold-soft); color: var(--gold-deep); border-color: rgba(var(--gold-rgb), .45);
+}
+
+.staff-email-fold {
+  margin-top: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+  background: #f8fafc; overflow: hidden;
+}
+.staff-email-summary {
+  list-style: none; padding: 10px 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13.5px; font-weight: 800; color: #0f172a;
+}
+.staff-email-summary::-webkit-details-marker { display: none; }
+.staff-email-summary::after { content: "＋ 展開原信"; font-size: 12px; color: var(--blue); flex-shrink: 0; }
+.staff-email-fold[open] .staff-email-summary::after { content: "－ 收合"; }
+.staff-email-list {
+  padding: 10px 12px 12px; border-top: 1px dashed #cbd5e1;
+  display: flex; flex-direction: column; gap: 12px;
+  max-height: 320px; overflow-y: auto;
+}
+.staff-email-item {
+  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px 12px;
+}
+.staff-email-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.staff-email-head strong { font-size: 13px; color: var(--blue); }
+.staff-email-head a { font-size: 12px; font-weight: 700; color: var(--blue); text-decoration: underline; }
+.staff-email-meta {
+  font-size: 11.5px; color: #475569; background: #f8fafc; padding: 7px 9px; border-radius: 7px;
+  border: 1px solid #e2e8f0; line-height: 1.5; word-break: break-all;
+}
+.staff-email-meta span { font-weight: 800; color: #334155; }
+.staff-email-body {
+  margin: 8px 0 0; white-space: pre-wrap; word-break: break-word;
+  font-family: var(--sans); font-size: 12.5px; line-height: 1.65; color: #1e293b;
+}

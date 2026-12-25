@@ -401,6 +401,51 @@
     $('staff-datetime').textContent = item.jpDateTime || '';
     $('staff-party').textContent = item.jpParty || '';
     $('staff-phrase').textContent = item.jpPhrase || '';
+
+    // Official link + Gmail direct links bar
+    const proofLinks = [];
+    if (item.officialUrl) {
+      proofLinks.push('<a class="staff-proof-link is-official" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.officialUrl) + '">' + escapeHtml(item.officialUrlLabel || '🔗 官方預約憑證頁 ↗') + '</a>');
+    }
+    const emails = Array.isArray(item.emails) ? item.emails : [];
+    if (emails.length && emails[0].gmailUrl) {
+      proofLinks.push('<a class="staff-proof-link" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(emails[0].gmailUrl) + '">📨 直開 Gmail 原始確認信 ↗</a>');
+    }
+    const proofBar = $('staff-proof-bar');
+    if (proofBar) {
+      proofBar.innerHTML = proofLinks.join('');
+      proofBar.hidden = proofLinks.length === 0;
+    }
+
+    // Embedded Verbatim Original Email(s) — works 100% offline!
+    const emailsWrap = $('staff-emails-wrap');
+    if (emailsWrap) {
+      if (emails.length) {
+        emailsWrap.innerHTML =
+          '<details class="staff-email-fold">' +
+            '<summary class="staff-email-summary">📧 展開原始確認信全文（' + emails.length + ' 封・離線也可查驗）</summary>' +
+            '<div class="staff-email-list">' +
+              emails.map(em =>
+                '<div class="staff-email-item">' +
+                  '<div class="staff-email-head">' +
+                    '<strong>' + escapeHtml(em.label || '原始確認信') + '</strong>' +
+                    (em.gmailUrl ? '<a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(em.gmailUrl) + '">Gmail 原信 ↗</a>' : '') +
+                  '</div>' +
+                  '<div class="staff-email-meta">' +
+                    '<div><span>From:</span> ' + escapeHtml(em.from) + '</div>' +
+                    '<div><span>Date:</span> ' + escapeHtml(em.date) + '</div>' +
+                    '<div><span>Subject:</span> ' + escapeHtml(em.subject) + '</div>' +
+                  '</div>' +
+                  '<pre class="staff-email-body">' + escapeHtml(em.body) + '</pre>' +
+                '</div>'
+              ).join('') +
+            '</div>' +
+          '</details>';
+      } else {
+        emailsWrap.innerHTML = '';
+      }
+    }
+
     const phoneRow = $('staff-phone-row');
     if (item.phone) {
       phoneRow.hidden = false;
