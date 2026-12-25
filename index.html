@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#142238" id="meta-theme-color">
   <meta name="description" content="2027 東北雪國・和牛海鮮滅絕計畫｜仙台、松島、銀山溫泉、藏王樹冰、山寺、上山溫泉 10 天 9 夜四人互動旅遊手帳。">
   <title>2027 東北雪國・和牛海鮮滅絕計畫｜仙台山形 10 日手帳</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="東北雪國2027">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -22,10 +26,11 @@
       if (m) m.setAttribute('content', valid[t]);
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261225-themes">
-  <script defer src="./data.js?v=20261225-themes"></script>
-  <script defer src="./state.js?v=20261225-themes"></script>
-  <script defer src="./app.js?v=20261225-themes"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226-vault">
+  <script defer src="./data.js?v=20261226-vault"></script>
+  <script defer src="./state.js?v=20261226-vault"></script>
+  <script defer src="./vault.js?v=20261226-vault"></script>
+  <script defer src="./app.js?v=20261226-vault"></script>
 </head>
 <body>
   <a href="#itinerary" class="skip-link">跳至每日行程</a>
@@ -40,6 +45,7 @@
       <a href="#reservations">餐廳與訂位</a>
       <a href="#checklist">行前待辦</a>
       <a class="nav-vote-pill" href="https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner" target="_blank" rel="noopener noreferrer">🗳️ Day 9 慶功投票 ↗</a>
+      <button type="button" class="nav-vault-pill" id="vault-nav-btn" data-vault-open>🔒 解鎖憑證</button>
     </nav>
     <div class="theme-switcher header-themes" role="group" aria-label="切換視覺主題">
       <button type="button" class="theme-pill" data-theme-pick="ginzan" aria-pressed="true" title="銀山雪夜・深紺暖琥珀">
@@ -179,6 +185,7 @@
         <div class="hero-actions">
           <a class="primary-link" href="#itinerary">看每日行程與交通 ↓</a>
           <a class="secondary-link" href="#reservations">查看 9 筆已訂清單</a>
+          <button type="button" class="secondary-link is-vault-hero" id="vault-hero-btn" data-vault-open>🔒 解鎖團員憑證</button>
         </div>
         <div class="hero-quick">
           <span class="hero-quick-label">快速直達：</span>
@@ -256,8 +263,9 @@
           <span class="eyebrow">DINING &amp; TRANSFERS</span>
           <h2 id="reservations-title">餐廳、遊船與專車訂位一覽</h2>
         </div>
-        <p>為保護隱私，本公開頁隱藏詳細訂位代號與個資；完整確認信與編號請查本地權威紀錄或主揪信箱。</p>
+        <p>所有訂房編號、餐廳預約碼與 🇯🇵 櫃檯大字出示卡皆經 AES-256 加密封裝，輸入團員密碼即於手機本機解鎖。</p>
       </div>
+      <div id="vault-banner" class="vault-banner"></div>
       <div id="reservation-list" class="reservation-grid"></div>
     </section>
 
@@ -306,9 +314,85 @@
 
   <footer class="site-footer wrap">
     <a class="brand" href="#top"><span class="brand-mark">雪</span><span>2027 東北雪國・和牛海鮮滅絕計畫</span></a>
-    <p>2027.01.11 — 01.20 · 仙台・松島・銀山・藏王・山寺・上山溫泉<br><small>同步自本地權威行程檔；2027 冬季正式 JR／巴士時刻表與營業異動將於出發前做最終複核。</small></p>
+    <p>2027.01.11 — 01.20 · 仙台・松島・銀山・藏王・山寺・上山溫泉<br><small>同步自本地權威行程檔；支援加入手機主畫面與離線瀏覽（含已解鎖訂位大字出示卡）。</small></p>
     <a href="#top" class="back-top">回到頂端 ↑</a>
   </footer>
+
+  <!-- Vault Unlock Modal -->
+  <div class="modal-backdrop" id="vault-modal" hidden role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
+    <div class="modal-card vault-modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">MEMBER VAULT · AES-256-GCM</span>
+          <h3 id="vault-modal-title">🔒 團員訂位憑證保險箱</h3>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="關閉">✕</button>
+      </div>
+      <div id="vault-modal-locked">
+        <p class="modal-desc">輸入四人共用通關密碼，即於手機本機端解密全部 <strong>15 筆機票、4 間飯店與 9 筆餐廳／專車確認編號</strong>，並開啟 🇯🇵 櫃檯大字出示卡（密碼絕不傳送至任何伺服器）。</p>
+        <form id="vault-form" class="vault-form" autocomplete="off">
+          <label class="vault-field-label" for="vault-pass-input">團員通關密碼</label>
+          <div class="vault-input-wrap">
+            <input type="password" id="vault-pass-input" class="vault-input" placeholder="請輸入團員密碼" autocomplete="current-password" required>
+            <button type="button" class="vault-eye-btn" id="vault-eye-btn" aria-label="顯示或隱藏密碼">👁</button>
+          </div>
+          <label class="vault-remember">
+            <input type="checkbox" id="vault-remember-cb" checked>
+            <span>記住於此手機瀏覽器（整趟 10 天免重打，離線也能開）</span>
+          </label>
+          <p id="vault-error" class="vault-error" role="alert" hidden></p>
+          <button type="submit" class="vault-submit-btn" id="vault-submit-btn">🔓 立即解鎖全部憑證</button>
+        </form>
+      </div>
+      <div id="vault-modal-unlocked" hidden>
+        <div class="vault-unlocked-box">
+          <strong>✅ 已於本機解鎖全部 <span id="vault-unlocked-count">15</span> 筆訂位憑證</strong>
+          <p>你現在可以直接在「每日行程」、「4 間旅宿」、「餐廳與訂位」及「航班」中一鍵複製確認編號或點開 <strong>🇯🇵 櫃檯大字出示卡</strong>。</p>
+        </div>
+        <div class="vault-unlocked-actions">
+          <button type="button" class="vault-lock-btn" id="vault-lock-btn">🔒 上鎖並清除本機密碼記憶</button>
+          <button type="button" class="vault-done-btn" data-modal-close>繼續瀏覽行程</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Show-to-Staff Japanese Card Modal -->
+  <div class="modal-backdrop is-staff" id="staff-modal" hidden role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
+    <div class="staff-card">
+      <div class="staff-top">
+        <span class="staff-badge" id="staff-header"></span>
+        <button type="button" class="modal-close" data-modal-close aria-label="關閉出示卡">✕</button>
+      </div>
+      <h3 class="staff-title" id="staff-modal-title"></h3>
+      <div class="staff-code-box">
+        <span class="staff-code-label" id="staff-code-label"></span>
+        <div class="staff-code-row">
+          <strong class="staff-code-val" id="staff-code-val"></strong>
+          <button type="button" class="copy-btn" id="staff-copy-btn">📋 複製</button>
+        </div>
+      </div>
+      <div class="staff-grid">
+        <div class="staff-field"><span>お名前（預約名）</span><strong id="staff-holder"></strong></div>
+        <div class="staff-field"><span>日時（日期時間）</span><strong id="staff-datetime"></strong></div>
+        <div class="staff-field is-wide"><span>人数・内容（人數／房型）</span><strong id="staff-party"></strong></div>
+      </div>
+      <div class="staff-phrase-box">
+        <span class="staff-phrase-tag">🇯🇵 スタッフ様へ（直接出示給現場人員看）</span>
+        <p id="staff-phrase"></p>
+      </div>
+      <div class="staff-meta-row" id="staff-phone-row" hidden>
+        <span>店家／飯店電話：</span><a id="staff-phone-link" href="#"></a>
+      </div>
+      <div class="staff-notes-box">
+        <span class="staff-notes-tag">📝 給團員自己看的小提醒</span>
+        <ul id="staff-details"></ul>
+      </div>
+      <button type="button" class="staff-close-big" data-modal-close>關閉出示卡</button>
+    </div>
+  </div>
+
+  <div class="toast" id="copy-toast" role="status" aria-live="polite" hidden></div>
   <noscript><div style="padding:24px;text-align:center;">請啟用 JavaScript 以瀏覽完整互動行程與待辦清單。</div></noscript>
 </body>
 </html>

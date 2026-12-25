@@ -2,6 +2,7 @@
   'use strict';
   const trip = window.TRIP;
   const state = window.TripState;
+  const vault = window.TripVault;
   const $ = id => document.getElementById(id);
 
   const escapeHtml = val => String(val || '').replace(/[&<>"']/g, c => ({
@@ -22,7 +23,7 @@
   const symbols = {
     flight: '<path d="m3 12 7 1 7 7 2-1-4-7 5-6-1-2-7 5-7-4-2 1 5 7-5-1Z"/>',
     train: '<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 17l-2 4m10-4 2 4M8.5 14h.01M15.5 14h.01"/>',
-    taxi: '<path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1-3h6l1 3M7 17v2m10-2v2M9 14h.01M15 14h.01"/>',
+    taxi: '<path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1-3h6l1 3M7 17v2m10-2v2M9 14h.01M15.5 14h.01"/>',
     boat: '<path d="M3 17l2-5h14l2 5M5 12V7h14v5M12 7V4M3 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/>',
     food: '<path d="M5 3v6c0 3 5 3 5 0V3M7.5 3v18M18 3c-5 3-5 10 0 10V3Zm0 10v8"/>',
     snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 4 4-4M8 20l4-4 4 4"/>',
@@ -53,6 +54,7 @@
   let storageOk = loadedTasks.ok;
   const savedBranches = storage ? state.readBranches(storage) : {};
   let activeTheme = state.readTheme(storage, location.search);
+  let pendingStaffId = null;
 
   function applyTheme(themeId, persist) {
     if (!state.themes[themeId]) return;
@@ -71,19 +73,105 @@
 
   let activeDayId = state.resolveDay(location.hash, trip.days);
 
-  // Header badge & Flights
-  if ($('last-updated-badge')) $('last-updated-badge').textContent = '資料更新：' + trip.updated;
-  $('flights').innerHTML = trip.flights.map(f =>
-    '<div class="flight-card">' +
-      '<div class="flight-top"><span>' + escapeHtml(f.date) + ' · ' + escapeHtml(f.label) + '</span><span class="flight-no">' + escapeHtml(f.number) + '</span></div>' +
-      '<div class="flight-leg">' +
-        '<div><div class="flight-code">' + escapeHtml(f.from) + '</div><div class="flight-time">' + escapeHtml(f.fromName) + ' ' + escapeHtml(f.departure) + '</div></div>' +
-        '<div class="flight-arrow">✈ 直飛</div>' +
-        '<div style="text-align:right"><div class="flight-code">' + escapeHtml(f.to) + '</div><div class="flight-time">' + escapeHtml(f.toName) + ' ' + escapeHtml(f.arrival) + '</div></div>' +
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('copy-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  }
+
+  function copyText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('✅ 已複製：' + text)).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('✅ 已複製：' + text); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  // Render Vault UI helpers
+  function renderVaultStrip(vaultId, staffLabel) {
+    if (!vaultId || !vault) return '';
+    if (!vault.isUnlocked()) {
+      return '<div style="margin-top:8px"><button type="button" class="vault-locked-chip" data-vault-open data-pending-staff="' + escapeHtml(vaultId) + '">🔒 解鎖查看確認編號與 🇯🇵 櫃檯出示卡</button></div>';
+    }
+    const item = vault.getItem(vaultId);
+    if (!item) return '';
+    return '<div class="vault-strip">' +
+      '<div class="vault-strip-head">' +
+        '<span class="vault-strip-label">' + escapeHtml(item.codeLabel || '確認編號') + '</span>' +
+        '<span class="vault-strip-holder">' + escapeHtml(item.holder || '') + '</span>' +
       '</div>' +
-      (f.note ? '<p class="fine-print">' + emphasize(f.note) + '</p>' : '') +
-    '</div>'
-  ).join('');
+      '<div class="vault-strip-code">' + escapeHtml(item.code) + '</div>' +
+      '<div class="vault-strip-actions">' +
+        '<button type="button" class="staff-open-btn" data-staff-open="' + escapeHtml(vaultId) + '">' + escapeHtml(staffLabel || '🇯🇵 櫃檯大字出示卡') + '</button>' +
+        '<button type="button" class="copy-btn" data-copy="' + escapeHtml(item.code) + '">📋 複製編號</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderVaultStatusChrome() {
+    const unlocked = vault && vault.isUnlocked();
+    const count = unlocked ? vault.getAllCount() : 15;
+    const navBtn = $('vault-nav-btn');
+    if (navBtn) {
+      navBtn.textContent = unlocked ? ('🔓 憑證已解鎖（' + count + '）') : '🔒 解鎖憑證';
+      navBtn.classList.toggle('is-unlocked', unlocked);
+    }
+    const heroBtn = $('vault-hero-btn');
+    if (heroBtn) {
+      heroBtn.textContent = unlocked ? '🔓 憑證已解鎖 · 現場可用' : '🔒 解鎖團員憑證';
+      heroBtn.classList.toggle('is-unlocked', unlocked);
+    }
+    const banner = $('vault-banner');
+    if (banner) {
+      banner.classList.toggle('is-unlocked', unlocked);
+      if (unlocked) {
+        banner.innerHTML =
+          '<div class="vault-banner-text">' +
+            '<strong>🔓 團員憑證保險箱已於本機解鎖（共 ' + count + ' 筆）</strong>' +
+            '<span>每間飯店、餐廳、專車與當日行程卡皆可直接點開 🇯🇵 全螢幕日文出示卡，離線時一樣可用！</span>' +
+          '</div>' +
+          '<button type="button" class="vault-banner-btn" id="banner-lock-btn">🔒 上鎖清除</button>';
+      } else {
+        banner.innerHTML =
+          '<div class="vault-banner-text">' +
+            '<strong>🔒 訂房編號、餐廳預約碼與 🇯🇵 櫃檯出示卡已加密保護</strong>' +
+            '<span>輸入四人通關密碼即可於手機本機解鎖（輸一次記整趟，公開網頁上永遠只有 AES-256 亂碼）。</span>' +
+          '</div>' +
+          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 立即解鎖全部憑證</button>';
+      }
+    }
+  }
+
+  function renderFlights() {
+    if ($('last-updated-badge')) $('last-updated-badge').textContent = '資料更新：' + trip.updated;
+    $('flights').innerHTML = trip.flights.map(f =>
+      '<div class="flight-card">' +
+        '<div class="flight-top"><span>' + escapeHtml(f.date) + ' · ' + escapeHtml(f.label) + '</span><span class="flight-no">' + escapeHtml(f.number) + '</span></div>' +
+        '<div class="flight-leg">' +
+          '<div><div class="flight-code">' + escapeHtml(f.from) + '</div><div class="flight-time">' + escapeHtml(f.fromName) + ' ' + escapeHtml(f.departure) + '</div></div>' +
+          '<div class="flight-arrow">✈ 直飛</div>' +
+          '<div style="text-align:right"><div class="flight-code">' + escapeHtml(f.to) + '</div><div class="flight-time">' + escapeHtml(f.toName) + ' ' + escapeHtml(f.arrival) + '</div></div>' +
+        '</div>' +
+        (f.note ? '<p class="fine-print">' + emphasize(f.note) + '</p>' : '') +
+        renderVaultStrip(f.vaultId, '🪪 登機代號大字卡') +
+      '</div>'
+    ).join('');
+  }
 
   function getActiveBranch(day) {
     if (!day.branches || !day.branches.length) return null;
@@ -101,12 +189,26 @@
     ).join('');
   }
 
-  function renderEvent(ev) {
+  function renderEvent(dayId, ev) {
     const cls = 'event-card' + (ev.highlight ? ' is-highlight' : '') + (ev.redline ? ' is-redline' : '');
     const bullets = ev.bullets && ev.bullets.length
       ? '<ul>' + ev.bullets.map(b => '<li>' + emphasize(b) + '</li>').join('') + '</ul>'
       : '';
     const links = [];
+
+    const matchedVaultId = ev.vaultId || (vault ? vault.matchEventVaultId(dayId, ev.title) : null);
+    if (matchedVaultId && vault) {
+      if (vault.isUnlocked()) {
+        const vItem = vault.getItem(matchedVaultId);
+        if (vItem) {
+          const shortCode = vItem.code.length <= 18 ? (' · ' + vItem.code) : '';
+          links.push('<button type="button" class="staff-open-btn" data-staff-open="' + escapeHtml(matchedVaultId) + '">🇯🇵 櫃檯大字出示卡' + escapeHtml(shortCode) + '</button>');
+        }
+      } else {
+        links.push('<button type="button" class="vault-locked-chip" data-vault-open data-pending-staff="' + escapeHtml(matchedVaultId) + '">🔒 解鎖憑證出示卡</button>');
+      }
+    }
+
     if (ev.map) {
       links.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(ev.map) + '">' + icon('map') + 'Google Maps ↗</a>');
     }
@@ -174,7 +276,7 @@
         '<p class="day-summary">' + emphasize(day.summary) + '</p>' +
         branchHtml +
       '</div>' +
-      '<div class="timeline">' + events.map(renderEvent).join('') + '</div>';
+      '<div class="timeline">' + events.map(ev => renderEvent(day.id, ev)).join('') + '</div>';
 
     // Aside
     const asideParts = [];
@@ -213,7 +315,6 @@
     }
     $('day-aside').innerHTML = asideParts.join('');
 
-    // Pagination
     const prev = trip.days[dayIdx - 1];
     const next = trip.days[dayIdx + 1];
     $('day-pagination').innerHTML =
@@ -223,6 +324,146 @@
       '<button type="button" class="page-btn" ' + (next ? 'data-day="' + next.id + '"' : 'disabled') + '>' +
         (next ? escapeHtml(next.shortDay) + ' ' + escapeHtml(next.shortPlace) + ' →' : '已是最後一天 →') +
       '</button>';
+  }
+
+  function renderHotels() {
+    $('hotels').innerHTML = trip.hotels.map(h =>
+      '<article class="hotel-card">' +
+        '<div class="hotel-top"><span class="hotel-dates">' + escapeHtml(h.dates) + ' · ' + escapeHtml(h.nights) + '</span>' + badge(h.status) + '</div>' +
+        '<h3>' + escapeHtml(h.name) + '</h3>' +
+        '<p class="hotel-meta">' + emphasize(h.meta) + '</p>' +
+        '<div class="hotel-note">' + emphasize(h.note) + '</div>' +
+        renderVaultStrip(h.vaultId, '🇯🇵 飯店櫃檯大字出示卡') +
+        '<div class="event-links">' +
+          '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(h.query) + '">' + icon('map') + 'Google Maps ↗</a>' +
+          (h.url ? '<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(h.url) + '">官方網站 ↗</a>' : '') +
+        '</div>' +
+      '</article>'
+    ).join('');
+  }
+
+  function renderReservations() {
+    $('reservation-list').innerHTML = trip.reservations.map(r =>
+      '<article class="reservation-card' + (/投票/.test(r.status) ? ' is-voting' : '') + '">' +
+        '<div class="reservation-meta"><time>' + escapeHtml(r.date) + '</time>' + badge(r.status) + '</div>' +
+        '<h3>' + escapeHtml(r.name) + '</h3>' +
+        '<p class="reservation-time">' + escapeHtml(r.time) + ' · ' + escapeHtml(r.party) + '</p>' +
+        '<p class="reservation-detail">' + emphasize(r.note) + '</p>' +
+        renderVaultStrip(r.vaultId, '🇯🇵 出示給店員／司機看') +
+        '<div class="reservation-links">' +
+          '<a class="ext-link" data-day-nav href="#' + escapeHtml(r.day) + '">查看當日行程</a>' +
+          (r.url ? '<a class="ext-link' + (/投票/.test(r.status) ? ' is-vote' : '') + '" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(r.url) + '">' + escapeHtml(r.urlLabel || '官網／詳情 ↗') + '</a>' : '') +
+        '</div>' +
+      '</article>'
+    ).join('');
+  }
+
+  function rerenderVaultAwareViews() {
+    renderVaultStatusChrome();
+    renderFlights();
+    renderHotels();
+    renderReservations();
+    renderDay(activeDayId);
+  }
+
+  // Modals: Vault & Show-to-Staff
+  function openVaultModal(targetStaffId) {
+    pendingStaffId = targetStaffId || null;
+    const modal = $('vault-modal');
+    if (!modal) return;
+    const unlocked = vault && vault.isUnlocked();
+    $('vault-modal-locked').hidden = unlocked;
+    $('vault-modal-unlocked').hidden = !unlocked;
+    if (unlocked) {
+      $('vault-unlocked-count').textContent = String(vault.getAllCount());
+    } else {
+      $('vault-error').hidden = true;
+      $('vault-pass-input').value = '';
+    }
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (!unlocked) setTimeout(() => $('vault-pass-input').focus(), 40);
+  }
+
+  function openStaffModal(vaultId) {
+    if (!vault || !vault.isUnlocked()) {
+      openVaultModal(vaultId);
+      return;
+    }
+    const item = vault.getItem(vaultId);
+    if (!item) return;
+    $('staff-header').textContent = item.jpHeader || item.badge || 'ご予約確認';
+    $('staff-modal-title').textContent = item.jpTitle || '';
+    $('staff-code-label').textContent = item.codeLabel || '予約番号';
+    $('staff-code-val').textContent = item.code || '';
+    $('staff-copy-btn').dataset.copy = item.code || '';
+    $('staff-holder').textContent = item.holder || '';
+    $('staff-datetime').textContent = item.jpDateTime || '';
+    $('staff-party').textContent = item.jpParty || '';
+    $('staff-phrase').textContent = item.jpPhrase || '';
+    const phoneRow = $('staff-phone-row');
+    if (item.phone) {
+      phoneRow.hidden = false;
+      $('staff-phone-link').textContent = item.phone;
+      $('staff-phone-link').href = 'tel:' + item.phone.replace(/[^0-9+]/g, '');
+    } else {
+      phoneRow.hidden = true;
+    }
+    $('staff-details').innerHTML = (item.details || []).map(d => '<li>' + escapeHtml(d) + '</li>').join('');
+    $('staff-modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAllModals() {
+    if ($('vault-modal')) $('vault-modal').hidden = true;
+    if ($('staff-modal')) $('staff-modal').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if ($('vault-eye-btn')) {
+    $('vault-eye-btn').addEventListener('click', () => {
+      const inp = $('vault-pass-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  }
+
+  if ($('vault-form')) {
+    $('vault-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('vault-submit-btn');
+      const err = $('vault-error');
+      const pass = $('vault-pass-input').value;
+      const remember = $('vault-remember-cb').checked;
+      err.hidden = true;
+      btn.disabled = true;
+      btn.textContent = '⏳ 本機 AES-256 解密中…';
+      try {
+        await vault.unlock(pass, remember, storage);
+        rerenderVaultAwareViews();
+        const nextStaff = pendingStaffId;
+        pendingStaffId = null;
+        closeAllModals();
+        showToast('🔓 已於本機解鎖全部 ' + vault.getAllCount() + ' 筆訂位憑證！');
+        if (nextStaff) openStaffModal(nextStaff);
+      } catch (ex) {
+        err.textContent = /OperationError|DOMException/i.test(String(ex && ex.name || ex))
+          ? '密碼錯誤，請再確認團員通關密碼（注意大小寫）。'
+          : (ex && ex.message ? ex.message : '解鎖失敗，請確認密碼。');
+        err.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔓 立即解鎖全部憑證';
+      }
+    });
+  }
+
+  if ($('vault-lock-btn')) {
+    $('vault-lock-btn').addEventListener('click', () => {
+      vault.lock(storage);
+      rerenderVaultAwareViews();
+      closeAllModals();
+      showToast('🔒 已上鎖並清除本機密碼記憶');
+    });
   }
 
   function selectDay(id, shouldScroll) {
@@ -237,11 +478,36 @@
     }
   }
 
-  // Event delegation for Theme switcher, Day buttons & Branch switchers
+  // Unified click delegation
   document.addEventListener('click', e => {
     const themeBtn = e.target.closest('[data-theme-pick]');
     if (themeBtn) {
       applyTheme(themeBtn.dataset.themePick, true);
+      return;
+    }
+    const copyEl = e.target.closest('[data-copy]');
+    if (copyEl) {
+      copyText(copyEl.dataset.copy);
+      return;
+    }
+    const staffBtn = e.target.closest('[data-staff-open]');
+    if (staffBtn) {
+      openStaffModal(staffBtn.dataset.staffOpen);
+      return;
+    }
+    const vaultOpen = e.target.closest('[data-vault-open]');
+    if (vaultOpen) {
+      openVaultModal(vaultOpen.dataset.pendingStaff || null);
+      return;
+    }
+    if (e.target.id === 'banner-lock-btn') {
+      vault.lock(storage);
+      rerenderVaultAwareViews();
+      showToast('🔒 已上鎖並清除本機密碼記憶');
+      return;
+    }
+    if (e.target.closest('[data-modal-close]') || e.target.classList.contains('modal-backdrop')) {
+      closeAllModals();
       return;
     }
     const dayBtn = e.target.closest('[data-day]');
@@ -268,38 +534,14 @@
     }
   });
 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAllModals();
+  });
+
   window.addEventListener('hashchange', () => {
     const resolved = state.resolveDay(location.hash, trip.days);
     if (resolved !== activeDayId) renderDay(resolved);
   });
-
-  // Render Hotels
-  $('hotels').innerHTML = trip.hotels.map(h =>
-    '<article class="hotel-card">' +
-      '<div class="hotel-top"><span class="hotel-dates">' + escapeHtml(h.dates) + ' · ' + escapeHtml(h.nights) + '</span>' + badge(h.status) + '</div>' +
-      '<h3>' + escapeHtml(h.name) + '</h3>' +
-      '<p class="hotel-meta">' + emphasize(h.meta) + '</p>' +
-      '<div class="hotel-note">' + emphasize(h.note) + '</div>' +
-      '<div class="event-links">' +
-        '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(h.query) + '">' + icon('map') + 'Google Maps ↗</a>' +
-        (h.url ? '<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(h.url) + '">官方網站 ↗</a>' : '') +
-      '</div>' +
-    '</article>'
-  ).join('');
-
-  // Render Reservations
-  $('reservation-list').innerHTML = trip.reservations.map(r =>
-    '<article class="reservation-card' + (/投票/.test(r.status) ? ' is-voting' : '') + '">' +
-      '<div class="reservation-meta"><time>' + escapeHtml(r.date) + '</time>' + badge(r.status) + '</div>' +
-      '<h3>' + escapeHtml(r.name) + '</h3>' +
-      '<p class="reservation-time">' + escapeHtml(r.time) + ' · ' + escapeHtml(r.party) + '</p>' +
-      '<p class="reservation-detail">' + emphasize(r.note) + '</p>' +
-      '<div class="reservation-links">' +
-        '<a class="ext-link" data-day-nav href="#' + escapeHtml(r.day) + '">查看當日行程</a>' +
-        (r.url ? '<a class="ext-link' + (/投票/.test(r.status) ? ' is-vote' : '') + '" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(r.url) + '">' + escapeHtml(r.urlLabel || '官網／詳情 ↗') + '</a>' : '') +
-      '</div>' +
-    '</article>'
-  ).join('');
 
   // Render Checklist
   function renderTaskRow(t) {
@@ -339,5 +581,19 @@
   });
 
   renderProgress();
-  renderDay(activeDayId);
+  rerenderVaultAwareViews();
+
+  // Auto-unlock if previously remembered on this device
+  if (vault && storage) {
+    vault.tryAutoUnlock(storage).then(ok => {
+      if (ok) rerenderVaultAwareViews();
+    });
+  }
+
+  // Register Offline Service Worker
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 })();

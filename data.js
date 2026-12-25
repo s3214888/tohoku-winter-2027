@@ -1,7 +1,8 @@
 window.TRIP = {
-  updated: "2026/12/25",
+  updated: "2026/12/26",
   flights: [
     {
+      vaultId: "flight-go",
       label: "去程｜高雄 → 仙台",
       date: "2027/1/11（一・成人の日）",
       number: "IT772",
@@ -14,6 +15,7 @@ window.TRIP = {
       note: "台灣虎航直飛；出發前完成 Visit Japan Web 與 T-48 線上報到查核。"
     },
     {
+      vaultId: "flight-back",
       label: "回程｜仙台 → 高雄",
       date: "2027/1/20（三）",
       number: "IT773",
@@ -28,6 +30,7 @@ window.TRIP = {
   ],
   hotels: [
     {
+      vaultId: "hotel-grandbach",
       name: "Hotel GrandBach Sendai",
       dates: "1/11 入住 → 1/14 退房",
       nights: "3 晚",
@@ -38,16 +41,18 @@ window.TRIP = {
       url: "https://www.grandbach.co.jp/sendai/"
     },
     {
+      vaultId: "hotel-richmond",
       name: "Richmond Hotel 山形駅前",
       dates: "1/14 入住 → 1/17 退房",
       nights: "3 晚（素泊）",
       status: "✅ 已確認（兩房 4 人）",
-      meta: "山形站西口步行約 5 分｜14:00 入住／11:00 退房｜1/14 提前寄大行李去銀山",
-      note: "超貼心飯店擔當已代訂 1/15 藏王計程車、魚きがるに酒場與 1/16 匡泉半個室；1/17 退房後寄行李至 14:00 與山牛午餐代詢待回信。",
+      meta: "山形站西口步行約 5 分｜14:00 入住／11:00 退房｜1/14 入住前與 1/17 退房後皆可免費寄行李",
+      note: "超貼心飯店擔當（畠澤様）已代訂 1/15 藏王計程車、魚きがるに酒場、1/16 匡泉半個室，並正式確認 1/17 退房後 4 件大行李可免費寄放！",
       query: "リッチモンドホテル山形駅前",
       url: "https://richmondhotel.jp/yamagata/"
     },
     {
+      vaultId: "hotel-tsukioka",
       name: "仙渓園 月岡ホテル（上山溫泉）",
       dates: "1/17 入住 → 1/18 退房",
       nights: "1 晚（一泊二食）",
@@ -58,6 +63,7 @@ window.TRIP = {
       url: "https://www.tsukioka.co.jp/"
     },
     {
+      vaultId: "hotel-dormy",
       name: "Dormy Inn 仙台駅前（萩の湯）",
       dates: "1/18 入住 → 1/20 退房",
       nights: "2 晚（素泊）",
@@ -70,6 +76,7 @@ window.TRIP = {
   ],
   reservations: [
     {
+      vaultId: "res-kotora",
       date: "Day 2 · 1/12（二）",
       name: "米沢牛焼肉 仔虎 仙台駅前店",
       time: "18:30",
@@ -81,6 +88,7 @@ window.TRIP = {
       urlLabel: "官網菜單 ↗"
     },
     {
+      vaultId: "res-niomaru",
       date: "Day 3 · 1/13（三）",
       name: "松島島巡り観光船・仁王丸",
       time: "10:00–10:50",
@@ -92,6 +100,7 @@ window.TRIP = {
       urlLabel: "遊船官網 ↗"
     },
     {
+      vaultId: "res-osashimi",
       date: "Day 3 · 1/13（三）",
       name: "松島おさしみ水族館（海鮮吃到飽）",
       time: "11:30",
@@ -103,6 +112,7 @@ window.TRIP = {
       urlLabel: "餐廳官網 ↗"
     },
     {
+      vaultId: "res-tsukasa",
       date: "Day 3 · 1/13（三）",
       name: "牛タン焼専門店 司・東口店",
       time: "19:30",
@@ -114,6 +124,7 @@ window.TRIP = {
       urlLabel: "官網菜單 ↗"
     },
     {
+      vaultId: "res-shinonome",
       date: "Day 4 · 1/14（四）",
       name: "東雲計程車・銀山溫泉往返專車",
       time: "15:00 去／18:15 回",
@@ -125,6 +136,7 @@ window.TRIP = {
       urlLabel: "東雲官網 ↗"
     },
     {
+      vaultId: "res-zaotaxi",
       date: "Day 5 · 1/15（五）",
       name: "藏王山麓駅 JPN TAXI（Richmond 代約）",
       time: "07:15 出發",
@@ -136,6 +148,7 @@ window.TRIP = {
       urlLabel: "藏王纜車官網 ↗"
     },
     {
+      vaultId: "res-uokigaruni",
       date: "Day 5 · 1/15（五）",
       name: "魚きがるに酒場（山形站前）",
       time: "18:30",
@@ -147,6 +160,7 @@ window.TRIP = {
       urlLabel: "食べログ ↗"
     },
     {
+      vaultId: "res-kyosen",
       date: "Day 6 · 1/16（六）",
       name: "焼肉酒場 匡泉（山形）",
       time: "18:00",
@@ -158,6 +172,7 @@ window.TRIP = {
       urlLabel: "山形燒肉冠軍 ↗"
     },
     {
+      vaultId: "res-kaku",
       date: "Day 8 · 1/18（一）",
       name: "牛たん料理 閣 名掛丁店",
       time: "18:30",
@@ -735,8 +750,8 @@ window.TRIP = {
       fullDate: "2027/1/17（日）",
       shortPlace: "文翔館・上山溫泉",
       badge: "♨ 一泊二食慢活",
-      title: "文翔館＆七日町 → 山牛午餐碰運氣 → 上山溫泉 月岡ホテル",
-      summary: "今天把文翔館、山牛週日午餐碰運氣與七日町串成超順路上午！退房寄大行李在 Richmond，14:21 搭 JR 只要 13–15 分就到上山溫泉，15:15 免費送迎直接進月岡ホテル開泡、吃烤棉花糖、免費唱 KTV 與一泊二食！",
+      title: "文翔館＆七日町御殿堰慢逛 → 上山溫泉 月岡ホテル一泊二食",
+      summary: "今天退房後將 4 件大行李免費寄放 Richmond（已獲飯店正式確認 ✅），上午逛百年紅磚文翔館與七日町御殿堰、悠閒吃頓週日午餐（山牛 1/17 午餐已滿免白跑），14:21 搭 JR 只要 13–15 分就到上山溫泉，15:15 免費送迎直接進月岡ホテル開泡、烤棉花糖、唱 KTV 與享用一泊二食！",
       stay: "仙渓園 月岡ホテル（上山溫泉・一泊二食）",
       luggage: "09:45 退房將 4 大行李寄放 Richmond → 13:45 取行李搭 JR 赴上山溫泉 → 15:15 飯店接駁車直達。",
       redlines: [
@@ -762,11 +777,11 @@ window.TRIP = {
         {
           time: "11:30–13:30",
           icon: "food",
-          title: "午餐｜焼肉名匠 山牛 山形店（碰運氣）＆七日町御殿堰散策",
-          status: "碰運氣／待回信",
+          title: "午餐｜七日町御殿堰・山形まるごと館 紅の蔵（或回山形站平田牧場）",
+          status: "輕鬆現選",
           highlight: true,
-          desc: "從文翔館步 5 分直衝山牛（週日午餐 11:30–14:30，已順請 Richmond 代詢）。若滿席或候位逾 15–20 分，優雅改逛七日町御殿堰／紅の蔵用餐或回山形站吃平田牧場。",
-          map: "焼肉名匠 山牛 山形店"
+          desc: "Richmond 擔當 12/25 實查回報山牛 1/17 午餐亦已滿席，省下排隊時間！改從文翔館悠閒步行逛七日町御殿堰古街咖啡／山形まるごと館 紅の蔵吃午餐，或提早回山形站吃平田牧場金華豚、順手補貨土產。",
+          map: "水の町屋 七日町御殿堰"
         },
         {
           time: "13:45–15:15",
@@ -1190,9 +1205,9 @@ window.TRIP = {
     {
       id: "act-richmond-reply",
       group: "book",
-      tag: "待飯店回信",
-      title: "確認 Richmond 1/17 退房寄行李至 14:00 與山牛午餐代詢",
-      detail: "已於 12/25 寄信詢問畠澤擔當，收到回信後同步更新 Day 7。",
+      tag: "✅ 已確認",
+      title: "Richmond 1/17 退房寄行李（免費✅）與山牛午餐回信確認",
+      detail: "12/25 畠澤擔當已正式回信：1/17 退房後 4 件大行李免費寄放櫃檯；山牛午餐亦滿席，當日改逛七日町輕鬆吃免撲空。",
       day: "day-7"
     },
     {

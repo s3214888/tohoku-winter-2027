@@ -5,7 +5,10 @@
 - **線上瀏覽**：https://s3214888.github.io/tohoku-winter-2027/
 - **架構**：純靜態 HTML / CSS / Vanilla JS（零外部建置依賴、支援手機版與列印模式）
 - **互動功能**：
-  - 3 套東北專屬視覺主題即時切換（`🏮 銀山雪夜` / `🌙 伊達墨綠` / `🥩 和牛朱紅`，支援 `?theme=ginzan|date|wagyu` 與 `localStorage` 記憶）
+  - 🔒 團員加密保險箱（`PBKDF2-SHA256` 310,000 次迭代 ＋ `AES-256-GCM` 本機解密，`vault.enc.json` 公開倉庫僅存密文）
+  - 🇯🇵 全螢幕高對比櫃檯大字出示卡（含 2 筆航班 PNR、4 間飯店與 9 筆餐廳／遊船／專車確認資訊）
+  - 📱 離線快取 PWA（Service Worker ＋ `manifest.webmanifest`，可加入手機主畫面）
+  - 🎨 3 套東北專屬視覺主題即時切換（`🏮 銀山雪夜` / `🌙 伊達墨綠` / `🥩 和牛朱紅`，支援 `?theme=ginzan|date|wagyu` 與 `localStorage` 記憶）
   - 10 日快速切換與 `#day-1`～`#day-10` 網址直達
   - Day 2 / 5 / 8 / 9 / 10 彈性分支一鍵即時切換（`localStorage` 記憶選擇）
   - 複雜轉乘／分組細節折疊卡與 Google Maps／路線導航直連
