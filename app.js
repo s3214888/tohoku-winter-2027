@@ -213,6 +213,11 @@
     if (ev.map) {
       links.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(ev.map) + '">' + icon('map') + 'Google Maps ↗</a>');
     }
+    if (ev.extraMaps && ev.extraMaps.length) {
+      ev.extraMaps.forEach(m => {
+        links.push('<a class="map-link is-sub" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(m.query) + '">' + icon('map') + escapeHtml(m.label) + ' ↗</a>');
+      });
+    }
     if (ev.directions) {
       links.push('<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + state.directionsUrl(ev.directions) + '">🧭 路線導航 ↗</a>');
     }
@@ -224,9 +229,20 @@
     let foldHtml = '';
     if (ev.fold) {
       const legsHtml = ev.fold.legs && ev.fold.legs.length
-        ? '<div class="transfer-legs">' + ev.fold.legs.map(l =>
-            '<div class="transfer-leg"><strong>' + emphasize(l.title) + '</strong><span>' + emphasize(l.detail) + '</span></div>'
-          ).join('') + '</div>'
+        ? '<div class="transfer-legs">' + ev.fold.legs.map(l => {
+            const legLinks = [];
+            if (l.map) {
+              legLinks.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(l.map) + '">' + icon('map') + 'Google Maps ↗</a>');
+            }
+            if (l.maps && l.maps.length) {
+              l.maps.forEach(m => {
+                legLinks.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(m.query) + '">' + icon('map') + escapeHtml(m.label) + ' ↗</a>');
+              });
+            }
+            return '<div class="transfer-leg"><strong>' + emphasize(l.title) + '</strong><span>' + emphasize(l.detail) + '</span>' +
+              (legLinks.length ? '<div class="leg-links">' + legLinks.join('') + '</div>' : '') +
+            '</div>';
+          }).join('') + '</div>'
         : '';
       const notesHtml = ev.fold.notes && ev.fold.notes.length
         ? '<ul>' + ev.fold.notes.map(n => '<li>' + emphasize(n) + '</li>').join('') + '</ul>'
@@ -309,10 +325,16 @@
       );
     }
     if (day.ramen) {
+      const ramenLinks = day.ramenMaps && day.ramenMaps.length
+        ? '<div class="event-links">' + day.ramenMaps.map(m =>
+            '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(m.query) + '">' + icon('map') + escapeHtml(m.label) + ' ↗</a>'
+          ).join('') + '</div>'
+        : '';
       asideParts.push(
         '<div class="aside-card is-ramen">' +
           '<h3>🍜 深夜宵夜拉麵（自由選配）</h3>' +
           '<p>' + emphasize(day.ramen) + '</p>' +
+          ramenLinks +
         '</div>'
       );
     }

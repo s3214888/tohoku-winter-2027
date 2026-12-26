@@ -1,14 +1,14 @@
 /* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof Precache) */
-const CACHE_NAME = 'tohoku-winter-2027-v14';
+const CACHE_NAME = 'tohoku-winter-2027-v15';
 const VER = '20261226-tenkai';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './styles.css?v=' + VER,
-  './data.js?v=20261226-d2detail',
+  './styles.css?v=20261226-allmaps',
+  './data.js?v=20261226-allmaps',
   './state.js?v=' + VER,
   './vault.js?v=' + VER,
-  './app.js?v=' + VER,
+  './app.js?v=20261226-allmaps',
   './vault.enc.json?v=' + VER,
   './favicon.svg',
   './manifest.webmanifest',

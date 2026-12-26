@@ -610,6 +610,9 @@ p { overflow-wrap: anywhere; }
 }
 .transfer-leg strong { color: var(--blue-deep); display: block; font-size: 13px; }
 .transfer-leg span { font-size: 12.5px; color: var(--muted); }
+.leg-links { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; }
+.leg-links .map-link { font-size: 12px; padding: 3px 9px; }
+.map-link.is-sub { background: var(--surface-tint); border-style: dashed; }
 
 /* Aside Cards */
 .day-aside { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 152px; }
