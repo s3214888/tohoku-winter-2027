@@ -1224,3 +1224,26 @@ p { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   .vjw-finger, .hero-vjw-cta { animation: none; }
 }
+
+
+/* Daily Morning Wake-Up, Early-10m Meet & 7-Hour Sleep Strip */
+.morning-strip {
+  margin-top: 16px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+}
+.m-tile {
+  background: var(--surface-tint); border: 1px solid var(--line); border-radius: 11px;
+  padding: 9px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.m-tile span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.m-tile strong { font-size: 14.5px; font-weight: 800; color: var(--blue-deep); line-height: 1.35; }
+.m-tile.is-meet {
+  background: var(--gold-soft); border-color: rgba(var(--gold-rgb), .45);
+}
+.m-tile.is-meet span { color: var(--gold-deep); }
+.m-tile.is-sleep {
+  background: var(--ice); border-color: rgba(var(--accent-rgb), .18);
+}
+@media (max-width: 640px) {
+  .morning-strip { grid-template-columns: 1fr; gap: 7px; }
+}

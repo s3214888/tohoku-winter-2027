@@ -31,6 +31,7 @@
     hotel: '<path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>',
     shop: '<path d="M5 8h14l2 13H3ZM8 8V6a4 4 0 0 1 8 0v2"/>',
     walk: '<circle cx="12" cy="5" r="2"/><path d="m9 21 2-7 3 2 2 5M11 10l-3 3m5-3 3 2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     map: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
   };
   const icon = type => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (symbols[type] || symbols.walk) + '</svg>';
@@ -253,13 +254,24 @@
     const branch = getActiveBranch(day);
     const events = branch ? branch.events : day.events;
     const redlines = (branch && branch.redlines) ? branch.redlines : day.redlines;
+    const morning = (branch && branch.morning) ? branch.morning : day.morning;
 
     renderDates();
+
+    let morningHtml = '';
+    if (morning) {
+      morningHtml = '<div class="morning-strip">' +
+        '<div class="m-tile"><span>⏰ 起床盥洗（抓 60 分）</span><strong>' + escapeHtml(morning.wake) + '</strong></div>' +
+        '<div class="m-tile is-meet"><span>🚪 集合時間（提早 10 分）</span><strong>' + escapeHtml(morning.meet) + '</strong></div>' +
+        '<div class="m-tile"><span>🚦 首段出發</span><strong>' + escapeHtml(morning.depart) + '</strong></div>' +
+        '<div class="m-tile is-sleep"><span>💤 睡足 7 小時就寢基準</span><strong>' + escapeHtml(morning.sleepPrev) + '</strong></div>' +
+      '</div>';
+    }
 
     let branchHtml = '';
     if (day.branches && day.branches.length) {
       branchHtml = '<div class="branch-box">' +
-        '<span class="branch-label">🔀 本日彈性分支切換（點擊即時切換行程）</span>' +
+        '<span class="branch-label">🔀 本日彈性分支切換（點擊即時切換行程與起床集合時間）</span>' +
         '<div class="branch-tabs">' +
           day.branches.map(b =>
             '<button type="button" class="branch-btn' + (b.id === branch.id ? ' is-active' : '') + '" data-branch-day="' + day.id + '" data-branch-id="' + b.id + '">' + escapeHtml(b.label) + '</button>'
@@ -275,6 +287,7 @@
         '<h3 class="day-title">' + escapeHtml(day.title) + '</h3>' +
         '<p class="day-summary">' + emphasize(day.summary) + '</p>' +
         branchHtml +
+        morningHtml +
       '</div>' +
       '<div class="timeline">' + events.map(ev => renderEvent(day.id, ev)).join('') + '</div>';
 
