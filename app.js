@@ -358,11 +358,74 @@
     ).join('');
   }
 
+  function renderVjwCard() {
+    const el = $('vjw-card');
+    if (!el) return;
+    const unlocked = vault && vault.isUnlocked();
+    const vjw = unlocked ? vault.getVjw() : null;
+    el.classList.toggle('is-unlocked', Boolean(vjw));
+
+    if (!vjw) {
+      el.innerHTML =
+        '<div class="vjw-locked">' +
+          '<div class="vjw-locked-text">' +
+            '<span class="eyebrow">VISIT JAPAN WEB HELPER · ENCRYPTED</span>' +
+            '<h3>🛂 Visit Japan Web 團友填寫小抄（加密保護中）</h3>' +
+            '<p>內含抵日班機（IT772／772）與首晚飯店英文地址、郵遞區號、純數字電話與填寫提醒，解鎖後每個欄位皆可 <strong>1 鍵複製直接貼上</strong>。</p>' +
+          '</div>' +
+          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖查看並一鍵複製</button>' +
+        '</div>';
+      return;
+    }
+
+    const renderRows = rows => (rows || []).map(r =>
+      '<div class="vjw-row' + (r.highlight ? ' is-key' : '') + '">' +
+        '<div class="vjw-row-info">' +
+          '<span class="vjw-label">' + escapeHtml(r.label) + '</span>' +
+          '<strong class="vjw-val">' + escapeHtml(r.value) + '</strong>' +
+          (r.note ? '<small class="vjw-note">' + escapeHtml(r.note) + '</small>' : '') +
+        '</div>' +
+        '<div class="vjw-copy-group">' +
+          '<button type="button" class="copy-btn" data-copy="' + escapeHtml(r.value) + '">📋 複製</button>' +
+          (r.altCopy ? '<button type="button" class="copy-btn is-alt" data-copy="' + escapeHtml(r.altCopy) + '">📋 ' + escapeHtml(r.altCopy) + '</button>' : '') +
+        '</div>' +
+      '</div>'
+    ).join('');
+
+    el.innerHTML =
+      '<div class="vjw-head">' +
+        '<div>' +
+          '<span class="eyebrow">VISIT JAPAN WEB · 1-TAP COPY</span>' +
+          '<h3>🛂 ' + escapeHtml(vjw.title) + '</h3>' +
+          '<p class="vjw-sub">' + escapeHtml(vjw.subtitle) + '</p>' +
+        '</div>' +
+        '<div class="vjw-head-links">' +
+          '<a class="staff-open-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(vjw.officialUrl) + '">🌐 開啟 Visit Japan Web 官網 ↗</a>' +
+          (vjw.manualUrl ? '<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(vjw.manualUrl) + '">官方使用說明 ↗</a>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="vjw-grid">' +
+        '<div class="vjw-panel">' +
+          '<h4>✈️ 入境與航班共用欄位</h4>' +
+          '<div class="vjw-rows">' + renderRows(vjw.flightFields) + '</div>' +
+        '</div>' +
+        '<div class="vjw-panel">' +
+          '<h4>🏨 日本首晚住宿／聯絡地址（GrandBach）</h4>' +
+          '<div class="vjw-rows">' + renderRows(vjw.hotelFields) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vjw-reminders">' +
+        '<strong>📝 每位團友自備與填寫提醒</strong>' +
+        '<ul>' + (vjw.reminders || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>' +
+      '</div>';
+  }
+
   function rerenderVaultAwareViews() {
     renderVaultStatusChrome();
     renderFlights();
     renderHotels();
     renderReservations();
+    renderVjwCard();
     renderDay(activeDayId);
   }
 

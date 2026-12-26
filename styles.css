@@ -1084,3 +1084,72 @@ p { overflow-wrap: anywhere; }
 .proof-img.is-zoomed {
   width: 165%; max-width: 1240px; cursor: zoom-out; align-self: flex-start;
 }
+
+
+/* Visit Japan Web Encrypted 1-Tap Copy Helper Card */
+.vjw-card {
+  margin-bottom: 34px; padding: 22px 24px; border-radius: 18px;
+  background: var(--card); border: 1.5px solid rgba(var(--accent-rgb), .2);
+  box-shadow: var(--shadow);
+}
+.vjw-card.is-unlocked {
+  border-color: rgba(var(--gold-rgb), .48);
+}
+.vjw-locked {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+}
+.vjw-locked-text { max-width: 720px; }
+.vjw-locked-text h3 { font-size: 19px; color: var(--blue-deep); margin-top: 4px; }
+.vjw-locked-text p { margin-top: 6px; font-size: 13.5px; color: var(--ink-soft); }
+
+.vjw-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding-bottom: 16px; border-bottom: 1px dashed var(--line);
+}
+.vjw-head h3 { font-size: 20px; color: var(--blue-deep); margin-top: 4px; }
+.vjw-sub { margin-top: 4px; font-size: 13.5px; color: var(--ink-soft); }
+.vjw-head-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.vjw-grid {
+  margin-top: 18px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+}
+.vjw-panel {
+  background: var(--surface-tint); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px;
+}
+.vjw-panel h4 {
+  margin: 0 0 10px; font-size: 14.5px; font-weight: 800; color: var(--blue);
+}
+.vjw-rows { display: flex; flex-direction: column; gap: 8px; }
+.vjw-row {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.vjw-row.is-key {
+  background: var(--gold-soft); border-color: rgba(var(--gold-rgb), .42);
+}
+.vjw-row-info { min-width: 0; flex: 1; }
+.vjw-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.vjw-val {
+  display: block; font-size: 14.5px; font-weight: 800; color: var(--blue-deep);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, var(--sans);
+  overflow-wrap: break-word;
+}
+.vjw-note { display: block; font-size: 11.5px; color: var(--ink-soft); margin-top: 1px; }
+.vjw-copy-group { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
+.copy-btn.is-alt { background: var(--ice); color: var(--blue); border-color: rgba(var(--accent-rgb), .22); }
+
+.vjw-reminders {
+  margin-top: 16px; padding: 13px 16px; border-radius: 12px;
+  background: var(--ice); border: 1px solid rgba(var(--accent-rgb), .14);
+}
+.vjw-reminders strong { display: block; font-size: 13.5px; color: var(--blue-deep); margin-bottom: 6px; }
+.vjw-reminders ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+.vjw-reminders li { margin-bottom: 4px; }
+
+@media (max-width: 860px) {
+  .vjw-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .vjw-card { padding: 16px; }
+  .vjw-row { flex-direction: column; align-items: flex-start; }
+}

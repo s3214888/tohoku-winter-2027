@@ -2,7 +2,7 @@
   'use strict';
 
   const VAULT_STORAGE_KEY = 'tohoku-wagyu-2027-vault-k-v1';
-  const VAULT_VER = '20261226-vault3';
+  const VAULT_VER = '20261226-vjw';
   const VAULT_URL = './vault.enc.json?v=' + VAULT_VER;
 
   let envelopeCache = null;
@@ -99,6 +99,10 @@
     getAllCount() {
       if (!decryptedData || !decryptedData.items) return 0;
       return Object.keys(decryptedData.items).length;
+    },
+    getVjw() {
+      if (!decryptedData || !decryptedData.vjw) return null;
+      return decryptedData.vjw;
     },
     matchEventVaultId,
     async loadProofImageUrl(id) {
