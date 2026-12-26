@@ -26,11 +26,11 @@
       if (m) m.setAttribute('content', valid[t]);
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261226-morning">
-  <script defer src="./data.js?v=20261226-kajo"></script>
-  <script defer src="./state.js?v=20261226-morning"></script>
-  <script defer src="./vault.js?v=20261226-morning"></script>
-  <script defer src="./app.js?v=20261226-morning"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226-tenkai">
+  <script defer src="./data.js?v=20261226-tenkai"></script>
+  <script defer src="./state.js?v=20261226-tenkai"></script>
+  <script defer src="./vault.js?v=20261226-tenkai"></script>
+  <script defer src="./app.js?v=20261226-tenkai"></script>
 </head>
 <body>
   <a href="#itinerary" class="skip-link">跳至每日行程</a>
@@ -44,7 +44,7 @@
       <a href="#stays">4 間旅宿</a>
       <a href="#reservations">餐廳與訂位</a>
       <a href="#checklist">行前待辦</a>
-      <a class="nav-vote-pill" href="https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner" target="_blank" rel="noopener noreferrer">🗳️ Day 9 慶功投票 ↗</a>
+      <a class="nav-vote-pill" href="#day-9">Day 9 天海已訂</a>
       <button type="button" class="nav-vault-pill" id="vault-nav-btn" data-vault-open>🔒 解鎖憑證</button>
     </nav>
     <div class="theme-switcher header-themes" role="group" aria-label="切換視覺主題">
@@ -184,7 +184,7 @@
         </div>
         <div class="hero-actions">
           <a class="primary-link" href="#itinerary">看每日行程與交通 ↓</a>
-          <a class="secondary-link" href="#reservations">查看 9 筆已訂清單</a>
+          <a class="secondary-link" href="#reservations">查看 10 筆已訂清單</a>
           <button type="button" class="secondary-link is-vault-hero" id="vault-hero-btn" data-vault-open>🔒 解鎖團員憑證</button>
         </div>
         <a class="hero-vjw-cta" href="#vjw-section">
@@ -212,7 +212,7 @@
     <div class="trip-strip wrap">
       <div><span class="strip-icon" aria-hidden="true">❄</span><p><strong>4 成人同行・零滑雪輕鬆玩</strong><span>全程不綁緊湊預約，保留看天切換彈性</span></p></div>
       <div><span class="strip-icon" aria-hidden="true">⌂</span><p><strong>4 間旅宿・全數已確認</strong><span>GrandBach・Richmond・月岡溫泉・Dormy Inn</span></p></div>
-      <div><span class="strip-icon" aria-hidden="true">✓</span><p><strong>9 筆核心訂位與專車已成立</strong><span>僅剩 Day 9 慶功宴投票開票後訂位</span></p></div>
+      <div><span class="strip-icon" aria-hidden="true">✓</span><p><strong>10 筆核心訂位與專車已成立</strong><span>Day 9 天海本店 19:00 已訂妥</span></p></div>
     </div>
 
     <section class="journey-overview wrap" aria-label="旅程路線與航班">
@@ -343,7 +343,7 @@
         <button type="button" class="modal-close" data-modal-close aria-label="關閉">✕</button>
       </div>
       <div id="vault-modal-locked">
-        <p class="modal-desc">輸入四人共用通關密碼，即於手機本機端解密全部 <strong>15 筆機票、4 間飯店與 9 筆餐廳／專車確認編號</strong>，並開啟 🇯🇵 櫃檯大字出示卡（密碼絕不傳送至任何伺服器）。</p>
+        <p class="modal-desc">輸入四人共用通關密碼，即於手機本機端解密全部 <strong>16 筆憑證（2 筆機票、4 間飯店與 10 筆餐廳／專車確認編號）</strong>，並開啟 🇯🇵 櫃檯大字出示卡（密碼絕不傳送至任何伺服器）。</p>
         <form id="vault-form" class="vault-form" autocomplete="off">
           <label class="vault-field-label" for="vault-pass-input">團員通關密碼</label>
           <div class="vault-input-wrap">
@@ -360,7 +360,7 @@
       </div>
       <div id="vault-modal-unlocked" hidden>
         <div class="vault-unlocked-box">
-          <strong>✅ 已於本機解鎖全部 <span id="vault-unlocked-count">15</span> 筆訂位憑證</strong>
+          <strong>✅ 已於本機解鎖全部 <span id="vault-unlocked-count">16</span> 筆訂位憑證</strong>
           <p>你現在可以直接在「每日行程」、「4 間旅宿」、「餐廳與訂位」及「航班」中一鍵複製確認編號或點開 <strong>🇯🇵 櫃檯大字出示卡</strong>。</p>
         </div>
         <div class="vault-unlocked-actions">

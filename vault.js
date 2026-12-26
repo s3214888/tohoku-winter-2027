@@ -2,7 +2,7 @@
   'use strict';
 
   const VAULT_STORAGE_KEY = 'tohoku-wagyu-2027-vault-k-v1';
-  const VAULT_VER = '20261226-morning';
+  const VAULT_VER = '20261226-tenkai';
   const VAULT_URL = './vault.enc.json?v=' + VAULT_VER;
 
   let envelopeCache = null;
@@ -84,6 +84,7 @@
     if (/匡泉/.test(t)) return 'res-kyosen';
     if (/月岡ホテル/.test(t) && dayId === 'day-7') return 'hotel-tsukioka';
     if (/Dormy\s*Inn/i.test(t) && dayId === 'day-8') return 'hotel-dormy';
+    if (dayId === 'day-9' && /天海のろばた/.test(t)) return 'res-tenkai';
     if (/牛たん料理\s*閣|牛舌.*閣/.test(t)) return 'res-kaku';
     return null;
   }

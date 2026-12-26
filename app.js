@@ -492,7 +492,7 @@
     // Primary Visual Proof Image button (+ optional snow-day contact link only)
     const proofLinks = [];
     if (item.proofImage) {
-      proofLinks.push('<button type="button" class="staff-proof-btn" data-proof-open="' + escapeHtml(vaultId) + '">🖼️ 查看原始確認信憑證圖（離線可放大）</button>');
+      proofLinks.push('<button type="button" class="staff-proof-btn" data-proof-open="' + escapeHtml(vaultId) + '">🖼️ 查看預約憑證圖（離線可放大）</button>');
     }
     if (item.officialUrl) {
       proofLinks.push('<a class="staff-proof-link is-official" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.officialUrl) + '">' + escapeHtml(item.officialUrlLabel || '💬 聯繫窗口 ↗') + '</a>');
@@ -565,7 +565,7 @@
     try {
       const blobUrl = await vault.loadProofImageUrl(vaultId);
       img.src = blobUrl;
-      img.alt = (item.jpTitle || '') + ' 原始確認信憑證圖';
+      img.alt = (item.jpTitle || '') + ' 預約憑證圖';
       dlLink.href = blobUrl;
       dlLink.download = vaultId + '-confirmation.webp';
       img.hidden = false;

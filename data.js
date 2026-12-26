@@ -185,14 +185,15 @@ window.TRIP = {
     },
     {
       "date": "Day 9 · 1/19（二）",
-      "name": "仙台最後一晚慶功宴（海陸高 CP 三選一）",
+      "name": "奥州魚河岸酒屋 天海のろばた 本店",
       "time": "19:00",
-      "party": "4 成人・TripVote 票選中",
-      "status": "🗳️ 投票中",
-      "note": "A ちょうつがひ（TableCheck 有位）／B 天海のろばた本店（HotPepper 有位）／C 蔵の庄花京院（電話）。4 人投完立即訂位！",
+      "party": "4 人・純訂席",
+      "status": "✅ 已訂妥",
+      "note": "中央 1-6-1 ハーブ仙台 6F，別走到一番町店。四人純訂席，現場單點。桌席可使用加熱菸，已請店家安排半個室或隔板、遠離煙味，未保證。日本時間 1/18 22:00 前變更人數，1/19 00:00 截止線上變更或取消，逾時直接聯絡店家。",
       "day": "day-9",
-      "url": "https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner",
-      "urlLabel": "🗳️ 前往投票 ↗"
+      "url": "https://tenkainorobata.owst.jp/",
+      "urlLabel": "天海本店官網",
+      "vaultId": "res-tenkai"
     }
   ],
   "days": [
@@ -1241,14 +1242,14 @@ window.TRIP = {
       "date": "1/19（二）",
       "fullDate": "2027/1/19（二）",
       "shortPlace": "貓島／血拼・慶功",
-      "badge": "🔀 零預約彈性雙線",
-      "title": "海況佳衝田代島貓島 vs 市區經典大血拼 → 19:00 海陸高 CP 慶功宴",
+      "badge": "白天彈性・晚餐已訂",
+      "title": "海況佳衝田代島貓島 vs 市區經典大血拼 → 19:00 天海のろばた 本店",
       "summary": "白天完全零預約壓力！早上看石卷灣海況與四人狀態直接二選一：風平浪靜就衝田代島嚕貓（朝市／瑞鳳殿順延 Day 10 上午），想睡飽逛街就走 TripVote 3/4 冠軍市區血拼線；晚上 19:00 迎來仙台最後一晚海陸慶功宴！",
       "stay": "Dormy Inn 仙台駅前（連住第 2 晚）",
       "luggage": "大行李留 Dormy Inn，傍晚回房完成主力打包！",
       "redlines": [
         "若走貓島線：必搭 13:40 仁斗田港回程船（末班 15:20 僅作保險），冬季島上餐飲多休業須於仙台站先買麵包熱飲。",
-        "Day 9 慶功宴 19:00 正在 TripVote 三選一投票中（A ちょうつがひ／B 天海のろばた本店／C 蔵の庄花京院），投完立即鎖定訂位！",
+        "19:00 天海本店已訂。日本時間 1/18 22:00 前變更人數，1/19 00:00 截止線上變更或取消，逾時直接聯絡店家。",
         "💤 睡足 7 小時提醒：若 Day 10 要走早起補市區線（07:05 起床、08:05 退房集合），今晚慶功宴後先打包 90% 行李並於 00:05 前就寢！"
       ],
       "ramen": "Dormy Inn 免費夜鳴拉麵（21:30–23:00），或步 4–6 分最後一晚衝「末廣ラーメン本舗」（至翌 03:00）或「仙台っ子 仙台駅前店」（至翌 01:00）。",
@@ -1258,8 +1259,8 @@ window.TRIP = {
           "url": "https://ajishimaline.com/timetable.html"
         },
         {
-          "title": "🗳️ Day 9 慶功宴投票頁",
-          "url": "https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner"
+          "title": "天海本店官網",
+          "url": "https://tenkainorobata.owst.jp/"
         }
       ],
       "branches": [
@@ -1303,12 +1304,13 @@ window.TRIP = {
             {
               "time": "19:00–21:00",
               "icon": "food",
-              "title": "仙台最後一晚慶功宴｜海陸高 CP 三選一（投票中）",
-              "status": "🗳️ 投票中",
+              "title": "慶功宴｜奥州魚河岸酒屋 天海のろばた 本店",
+              "status": "✅ 已訂妥",
               "highlight": true,
-              "desc": "已通過三層防護與 1/19 訂位查核：A ちょうつがひ（TableCheck 有位）／B 天海のろばた本店（HotPepper 有位）／C 蔵の庄花京院（電話）。",
-              "url": "https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner",
-              "urlLabel": "🗳️ 立刻打開投票 ↗"
+              "desc": "中央 1-6-1 ハーブ仙台 6F，別走到一番町店。四人純訂席，現場單點。桌席可使用加熱菸，已請店家安排半個室或隔板、遠離煙味，未保證。",
+              "url": "https://tenkainorobata.owst.jp/",
+              "urlLabel": "天海本店官網",
+              "map": "奥州魚河岸酒屋 天海のろばた 本店 仙台市青葉区中央1-6-1"
             }
           ],
           "morning": {
@@ -1358,12 +1360,13 @@ window.TRIP = {
             {
               "time": "19:00–21:00",
               "icon": "food",
-              "title": "仙台最後一晚慶功宴｜海陸高 CP 三選一（投票中）",
-              "status": "🗳️ 投票中",
+              "title": "慶功宴｜奥州魚河岸酒屋 天海のろばた 本店",
+              "status": "✅ 已訂妥",
               "highlight": true,
-              "desc": "A ちょうつがひ（一番町）／B 天海のろばた本店（Dormy Inn 步 3 分）／C 蔵の庄花京院（4 人獨立個室）。",
-              "url": "https://script.google.com/macros/s/AKfycbyFopTc01V6l1KzFkpOpi7gr5cGcFmFIaHegc9ckbQ2QE17CWoZXlgjMFOm4vH0W4qXeg/exec?trip=sendai-2027&poll=day9-dinner",
-              "urlLabel": "🗳️ 立刻打開投票 ↗"
+              "desc": "中央 1-6-1 ハーブ仙台 6F，別走到一番町店。四人純訂席，現場單點。桌席可使用加熱菸，已請店家安排半個室或隔板、遠離煙味，未保證。",
+              "url": "https://tenkainorobata.owst.jp/",
+              "urlLabel": "天海本店官網",
+              "map": "奥州魚河岸酒屋 天海のろばた 本店 仙台市青葉区中央1-6-1"
             }
           ],
           "morning": {
@@ -1553,14 +1556,6 @@ window.TRIP = {
       "title": "牢記 Day 10 仙台機場 1F 先掃退稅終端再託運",
       "detail": "2026/11/1 起日本採先付含稅、離境海關確認後退稅新制，抽檢時須出示退稅實物！",
       "day": "day-10"
-    },
-    {
-      "id": "act-day9-vote",
-      "group": "book",
-      "tag": "本週待辦",
-      "title": "完成 Day 9 慶功宴 TripVote 投票並立即訂位",
-      "detail": "A ちょうつがひ（TableCheck 有位）／B 天海のろばた本店（HotPepper 有位）／C 蔵の庄花京院（電話）。",
-      "day": "day-9"
     },
     {
       "id": "act-tsukioka",
