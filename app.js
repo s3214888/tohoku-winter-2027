@@ -379,23 +379,25 @@
     }
 
     const renderRows = rows => (rows || []).map(r =>
-      '<div class="vjw-row' + (r.highlight ? ' is-key' : '') + '">' +
+      '<div class="vjw-row' + (r.highlight ? ' is-key' : '') + (r.noCopy ? ' is-guide' : '') + '">' +
         '<div class="vjw-row-info">' +
           '<span class="vjw-label">' + escapeHtml(r.label) + '</span>' +
           '<strong class="vjw-val">' + escapeHtml(r.value) + '</strong>' +
           (r.note ? '<small class="vjw-note">' + escapeHtml(r.note) + '</small>' : '') +
         '</div>' +
-        '<div class="vjw-copy-group">' +
-          '<button type="button" class="copy-btn" data-copy="' + escapeHtml(r.value) + '">📋 複製</button>' +
-          (r.altCopy ? '<button type="button" class="copy-btn is-alt" data-copy="' + escapeHtml(r.altCopy) + '">📋 ' + escapeHtml(r.altCopy) + '</button>' : '') +
-        '</div>' +
+        (r.noCopy ? '' : (
+          '<div class="vjw-copy-group">' +
+            '<button type="button" class="copy-btn" data-copy="' + escapeHtml(r.value) + '">📋 複製</button>' +
+            (r.altCopy ? '<button type="button" class="copy-btn is-alt" data-copy="' + escapeHtml(r.altCopy) + '">📋 ' + escapeHtml(r.altCopy) + '</button>' : '') +
+          '</div>'
+        )) +
       '</div>'
     ).join('');
 
     el.innerHTML =
       '<div class="vjw-head">' +
         '<div>' +
-          '<span class="eyebrow">VISIT JAPAN WEB · 1-TAP COPY</span>' +
+          '<span class="eyebrow">VISIT JAPAN WEB · 實機流程校對</span>' +
           '<h3>🛂 ' + escapeHtml(vjw.title) + '</h3>' +
           '<p class="vjw-sub">' + escapeHtml(vjw.subtitle) + '</p>' +
         '</div>' +
@@ -404,18 +406,27 @@
           (vjw.manualUrl ? '<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(vjw.manualUrl) + '">官方使用說明 ↗</a>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="vjw-grid">' +
-        '<div class="vjw-panel">' +
-          '<h4>✈️ 入境與航班共用欄位</h4>' +
-          '<div class="vjw-rows">' + renderRows(vjw.flightFields) + '</div>' +
+      '<div class="vjw-stage">' +
+        '<div class="vjw-stage-head"><strong>' + escapeHtml(vjw.step1Title) + '</strong><span>' + escapeHtml(vjw.step1Desc) + '</span></div>' +
+        '<div class="vjw-grid">' +
+          '<div class="vjw-panel">' +
+            '<h4>✈️ 入境／返回日本預定</h4>' +
+            '<div class="vjw-rows">' + renderRows(vjw.step1Flight) + '</div>' +
+          '</div>' +
+          '<div class="vjw-panel">' +
+            '<h4>🏨 在日本的聯繫地址（Hotel GrandBach）</h4>' +
+            '<div class="vjw-rows">' + renderRows(vjw.step1Hotel) + '</div>' +
+          '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="vjw-stage">' +
+        '<div class="vjw-stage-head"><strong>' + escapeHtml(vjw.step2Title) + '</strong><span>' + escapeHtml(vjw.step2Desc) + '</span></div>' +
         '<div class="vjw-panel">' +
-          '<h4>🏨 日本首晚住宿／聯絡地址（GrandBach）</h4>' +
-          '<div class="vjw-rows">' + renderRows(vjw.hotelFields) + '</div>' +
+          '<div class="vjw-rows is-two-col">' + renderRows(vjw.step2Fields) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="vjw-reminders">' +
-        '<strong>📝 每位團友自備與填寫提醒</strong>' +
+        '<strong>📝 團友提醒（個資保護與 QR 碼留存）</strong>' +
         '<ul>' + (vjw.reminders || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>' +
       '</div>';
   }
