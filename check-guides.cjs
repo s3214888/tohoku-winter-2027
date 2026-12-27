@@ -75,3 +75,12 @@ for (const [slot, key] of Object.entries(expected)) {
   const e = (d.branches || [d])[b].events[j];
   assert.equal(e.fieldRef || e.field?.key || e.field?.name,key,slot);
 }
+
+for (const day of window.TRIP.days) {
+  for (const route of day.branches || [day]) {
+    const actions = route.events.flatMap(e => e.actions || []);
+    assert(actions.every(a => /^[a-z]+$/.test(a.key) && a.text.trim()), route.id);
+    const keys = actions.map(a => a.key).filter(k => k !== 'time' && k !== 'info');
+    assert(keys.length >= 2 && keys.length <= 5 && new Set(keys).size === keys.length, route.id);
+  }
+}

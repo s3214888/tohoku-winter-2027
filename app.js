@@ -289,6 +289,43 @@
       (routes[0].start ? '<small>查現在出發的班次。若 App 未開啟，請點網頁版。預查行程請調整日本日期與時間。</small>' : '') + '</div>';
   }
 
+  const checkedActions = new Set();
+  let persistent = Boolean(storage);
+  const taskId = (day, action) => 'tohoku27.' + day + '.' + action.key;
+  const isTask = a => !['info', 'time'].includes(a.key);
+  function actionRow(day, a) {
+    if (!isTask(a)) return '<p class="cue ' + a.key + '">' + (a.key === 'time' ? '⏱ ' : 'ⓘ ') + escapeHtml(a.text) + '</p>';
+    const id = taskId(day, a);
+    try { if (persistent && storage.getItem(id) === '1') checkedActions.add(id); }
+    catch { persistent = false; }
+    return '<label class="mission"><input type="checkbox" data-mission="' + escapeHtml(id) + '"' +
+      (checkedActions.has(id) ? ' checked' : '') + '><span>' + escapeHtml(a.text) + '</span></label>';
+  }
+  function missionList(day, events) {
+    const tasks = events.flatMap(e => e.actions || []).filter(isTask);
+    const rows = tasks.map(a => actionRow(day,a)).join('');
+    const done = tasks.filter(a => checkedActions.has(taskId(day,a))).length;
+    return '<section class="missions"><strong>今日必做　<span aria-live="polite">' + done + ' / ' + tasks.length +
+      '</span></strong><progress aria-label="今日進度" max="' + tasks.length + '" value="' + done + '"></progress>' + rows +
+      '<small>' + (persistent ? '與下方行程卡連動，僅儲存在這台裝置' : '無法儲存，僅本次開啟有效') + '</small></section>';
+  }
+  document.addEventListener('change', event => {
+    const id = event.target.dataset.mission;
+    if (!id) return;
+    const done = event.target.checked;
+    if (done) checkedActions.add(id); else checkedActions.delete(id);
+    try { if (persistent) storage.setItem(id, done ? '1' : '0'); }
+    catch { persistent = false; document.querySelector('.missions small').textContent = '無法儲存，僅本次開啟有效'; }
+    document.querySelectorAll('[data-mission]').forEach(el => {
+      if (el.dataset.mission === id) el.checked = done;
+    });
+    const box = document.querySelector('.missions');
+    const count = box.querySelectorAll('input:checked').length;
+    const bar = box.querySelector('progress');
+    bar.value = count;
+    box.querySelector('[aria-live]').textContent = count + ' / ' + bar.max;
+  });
+
   function renderEvent(dayId, ev) {
     const cls = 'event-card' + (ev.highlight ? ' is-highlight' : '') + (ev.redline ? ' is-redline' : '');
     const bullets = ev.bullets && ev.bullets.length
@@ -332,6 +369,7 @@
       '<div class="event-time-col"><span class="event-time">' + escapeHtml(ev.time) + '</span><span class="event-icon">' + icon(ev.icon) + '</span></div>' +
       '<div>' +
         '<div class="event-head"><h3>' + escapeHtml(ev.title) + '</h3>' + badge(ev.status) + '</div>' +
+        (ev.actions || []).map(a => actionRow(dayId,a)).join('') +
         '<div class="event-body">' + (ev.desc ? '<p>' + emphasize(ev.desc) + '</p>' : '') + bullets + '</div>' +
         (links.length ? '<div class="event-links">' + links.join('') + '</div>' : '') +
         renderTransit(ev.transit) +
@@ -383,6 +421,7 @@
         branchHtml +
         morningHtml +
       '</div>' +
+      missionList(day.id, events) +
       '<div class="timeline">' + events.map(ev => renderEvent(day.id, ev)).join('') + '</div>';
 
     // Aside
