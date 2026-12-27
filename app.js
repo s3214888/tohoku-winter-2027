@@ -220,6 +220,20 @@
     return foldHtml;
   }
 
+  function renderTransit(routes) {
+    if (!routes || !routes.length) return '';
+    const links = routes.map(({start, end, url, label}) => {
+      const href = url || 'https://www.jorudan.co.jp/norikae/route/' +
+        encodeURIComponent(start) + '_' + encodeURIComponent(end) + '.html';
+      if (!href.startsWith('https://')) throw new Error('Invalid transit link');
+      const text = label || '乗換案内｜' + start + ' → ' + end;
+      return '<a class="trip-transit" target="_blank" rel="noopener noreferrer" href="' +
+        escapeHtml(href) + '">' + escapeHtml(text) + ' ↗</a>';
+    });
+    return '<div class="trip-routes">' + links.join('') +
+      (routes[0].start ? '<small>已帶入起訖站。請核對日本日期、出發時間與行先。</small>' : '') + '</div>';
+  }
+
   function renderEvent(dayId, ev) {
     const cls = 'event-card' + (ev.highlight ? ' is-highlight' : '') + (ev.redline ? ' is-redline' : '');
     const bullets = ev.bullets && ev.bullets.length
@@ -265,6 +279,7 @@
         '<div class="event-head"><h3>' + escapeHtml(ev.title) + '</h3>' + badge(ev.status) + '</div>' +
         '<div class="event-body">' + (ev.desc ? '<p>' + emphasize(ev.desc) + '</p>' : '') + bullets + '</div>' +
         (links.length ? '<div class="event-links">' + links.join('') + '</div>' : '') +
+        renderTransit(ev.transit) +
         foldHtml +
       '</div>' +
     '</article>';

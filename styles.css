@@ -1250,3 +1250,8 @@ p { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .morning-strip { grid-template-columns: 1fr; gap: 7px; }
 }
+
+.trip-routes { display:grid; gap:6px; margin:10px 0; }
+.trip-transit { display:flex; align-items:center; min-height:44px; padding:8px 12px; background:#12623e; color:white; border-radius:10px; font-weight:700; font-size:14px; line-height:1.45; text-decoration:none; }
+.trip-transit:hover, .trip-transit:focus-visible { background:#09482d; color:white; }
+.trip-routes small { font-size:12px; line-height:1.5; }
