@@ -1,11 +1,11 @@
 /* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof Precache) */
-const CACHE_NAME = 'tohoku-winter-2027-v20';
+const CACHE_NAME = 'tohoku-winter-2027-v21';
 const VER = '20261227-mail';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './styles.css?v=20261226-allmaps',
-  './data.js?v=20261227-floors',
+  './data.js?v=20261227-bach',
   './state.js?v=' + VER,
   './vault.js?v=' + VER,
   './app.js?v=20261227-stay',
