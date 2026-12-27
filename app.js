@@ -190,6 +190,36 @@
     ).join('');
   }
 
+  function renderFold(ev) {
+    let foldHtml = '';
+    if (ev.fold) {
+      const legsHtml = ev.fold.legs && ev.fold.legs.length
+        ? '<div class="transfer-legs">' + ev.fold.legs.map(l => {
+            const legLinks = [];
+            if (l.map) {
+              legLinks.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(l.map) + '">' + icon('map') + 'Google Maps ↗</a>');
+            }
+            if (l.maps && l.maps.length) {
+              l.maps.forEach(m => {
+                legLinks.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(m.query) + '">' + icon('map') + escapeHtml(m.label) + ' ↗</a>');
+              });
+            }
+            return '<div class="transfer-leg"><strong>' + emphasize(l.title) + '</strong><span>' + emphasize(l.detail) + '</span>' +
+              (legLinks.length ? '<div class="leg-links">' + legLinks.join('') + '</div>' : '') +
+            '</div>';
+          }).join('') + '</div>'
+        : '';
+      const notesHtml = ev.fold.notes && ev.fold.notes.length
+        ? '<ul>' + ev.fold.notes.map(n => '<li>' + emphasize(n) + '</li>').join('') + '</ul>'
+        : '';
+      foldHtml = '<details class="fold-card"><summary class="fold-summary">' + escapeHtml(ev.fold.title) + '</summary><div class="fold-body">' +
+        (ev.fold.intro ? '<p>' + emphasize(ev.fold.intro) + '</p>' : '') + legsHtml + notesHtml +
+      '</div></details>';
+    }
+
+    return foldHtml;
+  }
+
   function renderEvent(dayId, ev) {
     const cls = 'event-card' + (ev.highlight ? ' is-highlight' : '') + (ev.redline ? ' is-redline' : '');
     const bullets = ev.bullets && ev.bullets.length
@@ -226,31 +256,8 @@
       links.push('<a class="ext-link' + (isVote ? ' is-vote' : '') + '" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(ev.url) + '">' + escapeHtml(ev.urlLabel || '查看詳情 ↗') + '</a>');
     }
 
-    let foldHtml = '';
-    if (ev.fold) {
-      const legsHtml = ev.fold.legs && ev.fold.legs.length
-        ? '<div class="transfer-legs">' + ev.fold.legs.map(l => {
-            const legLinks = [];
-            if (l.map) {
-              legLinks.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(l.map) + '">' + icon('map') + 'Google Maps ↗</a>');
-            }
-            if (l.maps && l.maps.length) {
-              l.maps.forEach(m => {
-                legLinks.push('<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(m.query) + '">' + icon('map') + escapeHtml(m.label) + ' ↗</a>');
-              });
-            }
-            return '<div class="transfer-leg"><strong>' + emphasize(l.title) + '</strong><span>' + emphasize(l.detail) + '</span>' +
-              (legLinks.length ? '<div class="leg-links">' + legLinks.join('') + '</div>' : '') +
-            '</div>';
-          }).join('') + '</div>'
-        : '';
-      const notesHtml = ev.fold.notes && ev.fold.notes.length
-        ? '<ul>' + ev.fold.notes.map(n => '<li>' + emphasize(n) + '</li>').join('') + '</ul>'
-        : '';
-      foldHtml = '<details class="fold-card"><summary class="fold-summary">' + escapeHtml(ev.fold.title) + '</summary><div class="fold-body">' +
-        (ev.fold.intro ? '<p>' + emphasize(ev.fold.intro) + '</p>' : '') + legsHtml + notesHtml +
-      '</div></details>';
-    }
+    const foldHtml = renderFold(ev) + (Number.isInteger(ev.hotelGuide)
+      ? renderFold({ fold: trip.hotels[ev.hotelGuide].guide }) : '');
 
     return '<article class="' + cls + '">' +
       '<div class="event-time-col"><span class="event-time">' + escapeHtml(ev.time) + '</span><span class="event-icon">' + icon(ev.icon) + '</span></div>' +
@@ -368,6 +375,7 @@
         '<h3>' + escapeHtml(h.name) + '</h3>' +
         '<p class="hotel-meta">' + emphasize(h.meta) + '</p>' +
         '<div class="hotel-note">' + emphasize(h.note) + '</div>' +
+        renderFold({ fold: h.guide }) +
         renderVaultStrip(h.vaultId, '🇯🇵 飯店櫃檯大字出示卡') +
         '<div class="event-links">' +
           '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(h.query) + '">' + icon('map') + 'Google Maps ↗</a>' +
