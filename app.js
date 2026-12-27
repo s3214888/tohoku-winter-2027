@@ -190,6 +190,24 @@
     ).join('');
   }
 
+  const fieldIndex = new Map();
+  for (const day of trip.days) {
+    for (const branch of day.branches || [day]) {
+      for (const ev of branch.events) {
+        if (ev.field?.key) fieldIndex.set(ev.field.key, ev.field);
+      }
+    }
+  }
+
+  function renderField(g) {
+    if (!g) return '';
+    const links = Object.entries(g.links).map(([label, path]) =>
+      '<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://' + escapeHtml(path) + '">' + escapeHtml(label) + ' ↗</a>').join('');
+    return '<details class="fold-card"><summary class="fold-summary">現場攻略｜' + escapeHtml(g.name) +
+      '</summary><div class="fold-body"><p><strong>' + emphasize(g.tip) + '</strong></p><div class="leg-links">' +
+      links + '</div>' + g.groups.map(fold => renderFold({ fold })).join('') + '</div></details>';
+  }
+
   function renderMarketGuide() {
     return '<details class="fold-card"><summary class="fold-summary">市場攻略｜代烤日文・攤位・回程</summary><div class="fold-body">' +
       '<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.nakaoroshi.or.jp/trader/sketch">官方場內攤位圖 ↗</a>' +
@@ -317,6 +335,7 @@
         '<div class="event-body">' + (ev.desc ? '<p>' + emphasize(ev.desc) + '</p>' : '') + bullets + '</div>' +
         (links.length ? '<div class="event-links">' + links.join('') + '</div>' : '') +
         renderTransit(ev.transit) +
+        renderField(ev.field || fieldIndex.get(ev.fieldRef)) +
         (ev.marketGuide ? renderMarketGuide() : foldHtml) +
       '</div>' +
     '</article>';
