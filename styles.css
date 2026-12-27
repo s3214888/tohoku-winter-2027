@@ -1271,3 +1271,8 @@ p { overflow-wrap: anywhere; }
 .cue.info{background:#e5f2ff;color:#164d76}
 @media(prefers-reduced-motion:no-preference){.timeline .mission:has(input:not(:checked)){animation:missionPulse 2s ease-in-out 2}}
 @keyframes missionPulse{50%{box-shadow:0 0 0 4px #ee703644}}
+
+.taxi-contact{display:grid;gap:7px;margin:12px 0;padding:12px;background:#edf9f2;color:#16432d;border-radius:12px;text-align:center;width:100%;box-sizing:border-box;font-size:15px}
+.taxi-contact a{color:#135437;font-weight:700;padding:5px}
+.taxi-contact a:first-child{background:#08743b;color:white;text-decoration:none;padding:12px;border-radius:9px}
+.taxi-contact small{font-size:13px}

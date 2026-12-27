@@ -104,6 +104,15 @@
   }
 
   // Render Vault UI helpers
+  function taxiContact(id) {
+    if (id !== 'res-shinonome') return '';
+    return '<div class="taxi-contact">' +
+      '<a href="https://line.me/R/ti/p/@562ppjjf?ts=11270933&amp;oat_content=url" target="_blank" rel="noopener noreferrer">東雲官方 LINE ↗</a>' +
+      '<span>LINE ID　@562ppjjf</span>' +
+      '<a href="tel:+81237352525">電話 0237-35-2525</a>' +
+      '<small>LINE 需網路，急事可用電話（需語音服務）。</small></div>';
+  }
+
   function renderVaultStrip(vaultId, staffLabel) {
     if (!vaultId || !vault) return '';
     if (!vault.isUnlocked()) {
@@ -372,6 +381,7 @@
         (ev.actions || []).map(a => actionRow(dayId,a)).join('') +
         '<div class="event-body">' + (ev.desc ? '<p>' + emphasize(ev.desc) + '</p>' : '') + bullets + '</div>' +
         (links.length ? '<div class="event-links">' + links.join('') + '</div>' : '') +
+        taxiContact(matchedVaultId) +
         renderTransit(ev.transit) +
         renderField(ev.field || fieldIndex.get(ev.fieldRef)) +
         (ev.marketGuide ? renderMarketGuide() : foldHtml) +
@@ -502,6 +512,7 @@
         '<h3>' + escapeHtml(r.name) + '</h3>' +
         '<p class="reservation-time">' + escapeHtml(r.time) + ' · ' + escapeHtml(r.party) + '</p>' +
         '<p class="reservation-detail">' + emphasize(r.note) + '</p>' +
+        taxiContact(r.vaultId) +
         renderVaultStrip(r.vaultId, '🇯🇵 出示給店員／司機看') +
         '<div class="reservation-links">' +
           '<a class="ext-link" data-day-nav href="#' + escapeHtml(r.day) + '">查看當日行程</a>' +
@@ -634,7 +645,8 @@
     if (item.proofImage) {
       proofLinks.push('<button type="button" class="staff-proof-btn" data-proof-open="' + escapeHtml(vaultId) + '">🖼️ 查看預約憑證圖（離線可放大）</button>');
     }
-    if (item.officialUrl) {
+    if (vaultId === 'res-shinonome') proofLinks.push(taxiContact(vaultId));
+    if (item.officialUrl && !(vaultId === 'res-shinonome' && /line[.]me|lin[.]ee/.test(item.officialUrl))) {
       proofLinks.push('<a class="staff-proof-link is-official" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(item.officialUrl) + '">' + escapeHtml(item.officialUrlLabel || '💬 聯繫窗口 ↗') + '</a>');
     }
     const emails = Array.isArray(item.emails) ? item.emails : [];
