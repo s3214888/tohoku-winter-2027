@@ -190,6 +190,14 @@
     ).join('');
   }
 
+  function renderMarketGuide() {
+    return '<details class="fold-card"><summary class="fold-summary">市場攻略｜代烤日文・攤位・回程</summary><div class="fold-body">' +
+      '<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.nakaoroshi.or.jp/trader/sketch">官方場內攤位圖 ↗</a>' +
+      '<p>給 6 號ごはんセット櫃檯看｜能代烤嗎？費用、等候時間和取餐方式？</p>' +
+      '<div class="transfer-leg" lang="ja"><strong>ここで貝を焼いてもらえますか？<br>いくらですか？<br>何分かかりますか？<br>どうやって受け取りますか？</strong></div>' +
+      trip.marketGuide.map(fold => renderFold({ fold })).join('') + '</div></details>';
+  }
+
   function renderFold(ev) {
     let foldHtml = '';
     if (ev.fold) {
@@ -309,7 +317,7 @@
         '<div class="event-body">' + (ev.desc ? '<p>' + emphasize(ev.desc) + '</p>' : '') + bullets + '</div>' +
         (links.length ? '<div class="event-links">' + links.join('') + '</div>' : '') +
         renderTransit(ev.transit) +
-        foldHtml +
+        (ev.marketGuide ? renderMarketGuide() : foldHtml) +
       '</div>' +
     '</article>';
   }

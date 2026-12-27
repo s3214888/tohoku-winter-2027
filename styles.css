@@ -602,7 +602,7 @@ p { overflow-wrap: anywhere; }
 }
 .fold-summary::-webkit-details-marker { display: none; }
 .fold-summary::after { content: "＋ 展開"; font-size: 11.5px; color: var(--gold); font-weight: 700; flex-shrink: 0; }
-.fold-card[open] .fold-summary::after { content: "－ 收合"; }
+.fold-card[open] > .fold-summary::after { content: "－ 收合"; }
 .fold-body { padding: 4px 14px 13px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--ink-soft); }
 .transfer-legs { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .transfer-leg {
