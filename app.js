@@ -220,18 +220,47 @@
     return foldHtml;
   }
 
+  // Yahoo!乗換案内 uses distinct station IDs for JR and the subway.
+  const yahooStations = new Map(Object.entries({
+    '仙台':21044, '仙台(地下鉄)':29312, '仙台空港(鉄道)':29549, '卸町(宮城県)':29763,
+    '宮城野通':29760, '長町南':21065, '東塩釜':21077, '松島海岸':21094,
+    '山形':21392, '大石田':21311, '山寺':21394, 'かみのやま温泉':21320, '石巻':20980
+  }));
+
+  function yahooRoute(start, end) {
+    const subway = [start, end].some(n => ['卸町（宮城）','長町南','宮城野通'].includes(n));
+    const station = name => {
+      if (name === '仙台' && subway) return '仙台(地下鉄)';
+      if (name === '仙台空港') return '仙台空港(鉄道)';
+      return name === '卸町（宮城）' ? '卸町(宮城県)' : name;
+    };
+    const from = station(start), to = station(end);
+    const params = new URLSearchParams({from, to, type:'1', ticket:'ic', s:'0', ws:'3', tws:'2'});
+    if (yahooStations.has(from)) params.set('flatlon', ',,' + yahooStations.get(from));
+    if (yahooStations.has(to)) params.set('tlatlon', ',,' + yahooStations.get(to));
+    // Keep time unset so reopening a cached day never replays an old train.
+    const web = 'https://transit.yahoo.co.jp/search/result?' + params;
+    const app = 'https://approach.yahoo.co.jp/r/ODEHNM?preview=auto&src=' + encodeURIComponent(web);
+    return {from, to, web, app};
+  }
+
   function renderTransit(routes) {
     if (!routes || !routes.length) return '';
     const links = routes.map(({start, end, url, label}) => {
-      const href = url || 'https://www.jorudan.co.jp/norikae/route/' +
-        encodeURIComponent(start) + '_' + encodeURIComponent(end) + '.html';
-      if (!href.startsWith('https://')) throw new Error('Invalid transit link');
-      const text = label || '乗換案内｜' + start + ' → ' + end;
-      return '<a class="trip-transit" target="_blank" rel="noopener noreferrer" href="' +
-        escapeHtml(href) + '">' + escapeHtml(text) + ' ↗</a>';
+      if (url) {
+        if (!url.startsWith('https://')) throw new Error('Invalid transit link');
+        return '<a class="trip-transit" target="_blank" rel="noopener noreferrer" href="' +
+          escapeHtml(url) + '">' + escapeHtml(label) + ' ↗</a>';
+      }
+      const {from, to, web, app} = yahooRoute(start, end);
+      const route = escapeHtml(from + ' → ' + to);
+      return '<div class="yahoo-route"><a class="trip-transit" rel="noreferrer" href="' +
+        escapeHtml(app) + '"><span>Yahoo!乗換案内 ↗</span>' + route +
+        '</a><a class="yahoo-web" target="_blank" rel="noopener noreferrer" aria-label="' +
+        route + ' 網頁版" href="' + escapeHtml(web) + '">網頁版 ↗</a></div>';
     });
     return '<div class="trip-routes">' + links.join('') +
-      (routes[0].start ? '<small>已帶入起訖站。請核對日本日期、出發時間與行先。</small>' : '') + '</div>';
+      (routes[0].start ? '<small>查現在出發的班次。若 App 未開啟，請點網頁版。預查行程請調整日本日期與時間。</small>' : '') + '</div>';
   }
 
   function renderEvent(dayId, ev) {

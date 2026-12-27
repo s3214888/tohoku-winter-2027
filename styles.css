@@ -1255,3 +1255,8 @@ p { overflow-wrap: anywhere; }
 .trip-transit { display:flex; align-items:center; min-height:44px; padding:8px 12px; background:#12623e; color:white; border-radius:10px; font-weight:700; font-size:14px; line-height:1.45; text-decoration:none; }
 .trip-transit:hover, .trip-transit:focus-visible { background:#09482d; color:white; }
 .trip-routes small { font-size:12px; line-height:1.5; }
+
+.yahoo-route { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+.yahoo-route .trip-transit { flex-direction:column; align-items:flex-start; justify-content:center; overflow-wrap:anywhere; }
+.yahoo-route .trip-transit span { font-size:12px; font-weight:500; }
+.yahoo-web { display:flex; align-items:center; padding:6px 9px; color:var(--blue); background:var(--paper); border:1px solid var(--line); border-radius:10px; font-size:13px; }
