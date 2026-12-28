@@ -262,7 +262,7 @@
     '山形':21392, '大石田':21311, '山寺':21394, 'かみのやま温泉':21320, '石巻':20980
   }));
 
-  function yahooRoute(start, end) {
+  function yahooRoute(start, end, busOrigin) {
     const subway = [start, end].some(n => ['卸町（宮城）','長町南','宮城野通'].includes(n));
     const station = name => {
       if (name === '仙台' && subway) return '仙台(地下鉄)';
@@ -271,7 +271,11 @@
     };
     const from = station(start), to = station(end);
     const params = new URLSearchParams({from, to, type:'1', ticket:'ic', s:'0', ws:'3', tws:'2'});
-    if (yahooStations.has(from)) params.set('flatlon', ',,' + yahooStations.get(from));
+    if (busOrigin) {
+      params.set('flatlon', busOrigin);
+      params.set('lb', '1');
+      params.set('s', '2');
+    } else if (yahooStations.has(from)) params.set('flatlon', ',,' + yahooStations.get(from));
     if (yahooStations.has(to)) params.set('tlatlon', ',,' + yahooStations.get(to));
     // Keep time unset so reopening a cached day never replays an old train.
     const web = 'https://transit.yahoo.co.jp/search/result?' + params;
@@ -281,13 +285,13 @@
 
   function renderTransit(routes) {
     if (!routes || !routes.length) return '';
-    const links = routes.map(({start, end, url, label}) => {
+    const links = routes.map(({start, end, url, label, busOrigin}) => {
       if (url) {
         if (!url.startsWith('https://')) throw new Error('Invalid transit link');
         return '<a class="trip-transit" target="_blank" rel="noopener noreferrer" href="' +
           escapeHtml(url) + '">' + escapeHtml(label) + ' ↗</a>';
       }
-      const {from, to, web, app} = yahooRoute(start, end);
+      const {from, to, web, app} = yahooRoute(start, end, busOrigin);
       const route = escapeHtml(from + ' → ' + to);
       return '<div class="yahoo-route"><a class="trip-transit" rel="noreferrer" href="' +
         escapeHtml(app) + '"><span>Yahoo!乗換案内 ↗</span>' + route +

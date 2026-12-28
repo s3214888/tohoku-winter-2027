@@ -84,3 +84,9 @@ for (const day of window.TRIP.days) {
     assert(keys.length >= 2 && keys.length <= 5 && new Set(keys).size === keys.length, route.id);
   }
 }
+
+for (const b of window.TRIP.days[4].branches) {
+  const routes = b.events.find(e => e.transit?.some(t => t.busOrigin))?.transit;
+  assert(routes?.some(t => t.start === '蔵王温泉' && t.end === '山形' && t.busOrigin === '38.1634125,140.3915364,蔵王温泉'));
+  assert(routes.some(t => t.url === 'https://www.yamagatakotsu.jp/busroute1/c2z/'));
+}
