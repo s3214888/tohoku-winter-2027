@@ -3,6 +3,7 @@
   const TASK_KEY = 'tohoku-wagyu-2027-tasks-v1';
   const BRANCH_KEY = 'tohoku-wagyu-2027-branches-v1';
   const THEME_KEY = 'tohoku-wagyu-2027-theme-v1';
+  const SHOP_DONE_KEY = 'tohoku-wagyu-2027-shop-done-v2';
   const THEMES = {
     ginzan: { id: 'ginzan', color: '#142238' },
     date:   { id: 'date',   color: '#112f27' },
@@ -78,6 +79,25 @@
       try {
         storage.setItem(BRANCH_KEY, JSON.stringify(obj));
       } catch (_) {}
+    },
+    readShopDone(storage, validIds) {
+      try {
+        const raw = storage && storage.getItem(SHOP_DONE_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        return [...new Set(arr.filter(id => validIds.includes(id)))];
+      } catch (_) {
+        return [];
+      }
+    },
+    saveShopDone(storage, ids) {
+      try {
+        if (storage) storage.setItem(SHOP_DONE_KEY, JSON.stringify([...new Set(ids)]));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
   };
 })();

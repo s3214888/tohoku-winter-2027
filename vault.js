@@ -3,7 +3,7 @@
 
   const VAULT_STORAGE_KEY = 'tohoku-wagyu-2027-vault-k-v1';
   const VAULT_VER = '20261227-mail';
-  const SHOP_IMG_VER = '20261228-localeat';
+  const SHOP_IMG_VER = '20261228-v2shop';
   const VAULT_URL = './vault.enc.json?v=' + VAULT_VER;
 
   let envelopeCache = null;

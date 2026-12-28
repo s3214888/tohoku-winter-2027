@@ -58,6 +58,8 @@
   let pendingStaffId = null;
   let activeShopCat = 'all';
   let shopRenderToken = 0;
+  const validShopIds = (trip.shopGuide && trip.shopGuide.items ? trip.shopGuide.items : []).map(x => x.id);
+  const shopDone = new Set(storage && state.readShopDone ? state.readShopDone(storage, validShopIds) : []);
 
   function shopImageSearchUrl(query) {
     return 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(query || '');
@@ -479,11 +481,12 @@
         '</div>'
       );
     }
-    if (trip.shopGuide && /^(day-1|day-2|day-5|day-6|day-7|day-8|day-9|day-10)$/.test(day.id)) {
+    if (trip.shopGuide && /^(day-1|day-2|day-4|day-5|day-6|day-7|day-8|day-9|day-10)$/.test(day.id)) {
+      const totalShop = trip.shopGuide.items.length;
       asideParts.push(
         '<a class="shop-aside-cta" href="#shopping-guide">' +
-          '<strong>🍓 超市當地現吃必買圖鑑（33 款實拍包裝）↗</strong>' +
-          '<span>飯店宵夜・車上解饞・暖氣房吃冰（含草莓、濃郁鮮奶、即沖杯麵、熟食布丁與超市據點）</span>' +
+          '<strong>🍓 超市現吃必買圖鑑 V2.0（' + totalShop + ' 款・含 ⭐ TOP 20）↗</strong>' +
+          '<span>飯店宵夜・車上點心・1/14 晚先買藏王早餐・暖氣房吃冰（支援本機勾選＋離線實拍問店員）</span>' +
         '</a>'
       );
     }
@@ -621,43 +624,53 @@
     const root = $('shop-guide-root');
     if (!root || !trip.shopGuide) return;
     const sg = trip.shopGuide;
+    const totalCount = sg.items.length;
+    const top20Items = sg.items.filter(x => x.top20);
+    const doneCount = sg.items.filter(x => shopDone.has(x.id)).length;
+    const doneTop20 = top20Items.filter(x => shopDone.has(x.id)).length;
     const unlocked = Boolean(vault && vault.isUnlocked());
     const items = activeShopCat === 'all'
       ? sg.items
-      : sg.items.filter(x => x.cat === activeShopCat);
+      : activeShopCat === 'top20'
+        ? top20Items
+        : sg.items.filter(x => x.cat === activeShopCat);
     const token = ++shopRenderToken;
 
     const alertsHtml = '<div class="shop-alerts">' + sg.alerts.map(a =>
       '<div class="shop-alert-box"><strong>' + escapeHtml(a.title) + '</strong><span>' + escapeHtml(a.text) + '</span></div>'
     ).join('') + '</div>';
 
+    const breakfastHtml = sg.breakfastAlert
+      ? '<div class="shop-breakfast-box"><strong>' + escapeHtml(sg.breakfastAlert.title) + '</strong><span>' + emphasize(sg.breakfastAlert.text) + '</span></div>'
+      : '';
+
     const refParts = [];
-    if (sg.milkMemo && sg.milkMemo.length) {
-      const openMilk = activeShopCat === 'milk' ? ' open' : '';
-      refParts.push(
-        '<details class="shop-ref-fold"' + openMilk + '>' +
-          '<summary>🥛 挑奶備忘（殺菌法・乳脂關鍵字・純鮮奶紙盒缺口辨識）</summary>' +
-          '<div class="shop-ref-body"><ul>' + sg.milkMemo.map(m => '<li>' + emphasize(m) + '</li>').join('') + '</ul></div>' +
-        '</details>'
-      );
-    }
     if (sg.hubs && sg.hubs.length) {
       refParts.push(
         '<details class="shop-ref-fold">' +
-          '<summary>🛒 仙台／山形 超市據點備忘（營業時間・LOPIA 僅現金・Google Maps）</summary>' +
+          '<summary>🛒 先看今晚去哪裡買（仙台依晚餐時間選店・山形西口24H／東口在地・順路才去・結帳前提醒）</summary>' +
           '<div class="shop-ref-body"><div class="shop-hubs-grid">' +
             sg.hubs.map(g =>
               '<div class="shop-hub-group"><h4>' + escapeHtml(g.area) + '</h4>' +
                 g.stores.map(st =>
                   '<div class="shop-hub-item"><strong>' + escapeHtml(st.name) + '</strong>' +
                   '<p>' + emphasize(st.detail) + '</p>' +
-                  '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(st.map) + '">' + icon('map') + 'Google Maps ↗</a></div>'
+                  (st.map ? '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(st.map) + '">' + icon('map') + 'Google Maps ↗</a>' : '') + '</div>'
                 ).join('') +
               '</div>'
             ).join('') +
           '</div>' +
-          (sg.hubTip ? '<div class="shop-hub-tip">' + escapeHtml(sg.hubTip) + '</div>' : '') +
+          (sg.hubTip ? '<div class="shop-hub-tip">' + emphasize(sg.hubTip) + '</div>' : '') +
           '</div></details>'
+      );
+    }
+    if (sg.milkMemo && sg.milkMemo.length) {
+      const openMilk = activeShopCat === 'milk' ? ' open' : '';
+      refParts.push(
+        '<details class="shop-ref-fold"' + openMilk + '>' +
+          '<summary>🥛 看懂鮮奶包裝（種類別：牛乳・乳脂／娟姍牛／非均質・特濃辨識）</summary>' +
+          '<div class="shop-ref-body"><ul>' + sg.milkMemo.map(m => '<li>' + emphasize(m) + '</li>').join('') + '</ul></div>' +
+        '</details>'
       );
     }
     const refsHtml = refParts.length ? '<div class="shop-ref-stack">' + refParts.join('') + '</div>' : '';
@@ -665,15 +678,22 @@
     const bannerHtml = unlocked
       ? ''
       : '<div class="shop-lock-banner">' +
-          '<div><strong>🔒 33 款實拍包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看全部 33 款包裝圖＆放大問店員；未解鎖亦可先點「🖼️ 搜實拍」連網查看。</span></div>' +
-          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看 33 款實拍包裝圖</button>' +
+          '<div><strong>🔒 ' + totalCount + ' 款實拍包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看全部 ' + totalCount + ' 款包裝圖＆放大問店員；未解鎖亦可先點「🖼️ 搜實拍」連網查看。</span></div>' +
+          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看 ' + totalCount + ' 款實拍包裝圖</button>' +
         '</div>';
 
+    const progressHtml =
+      '<div class="shop-progress-bar">' +
+        '<span>🛒 採買進度：已勾選 <strong>' + doneCount + ' / ' + totalCount + '</strong>（⭐ TOP 20：' + doneTop20 + ' / ' + top20Items.length + '）</span>' +
+        (doneCount > 0 ? '<button type="button" class="shop-progress-reset" data-shop-reset>↺ 重置勾選</button>' : '<span>勾選狀態自動保存於手機本機</span>') +
+      '</div>';
+
     const filtersHtml = '<div class="shop-filters" role="tablist" aria-label="採買分類">' + sg.categories.map(c =>
-      '<button type="button" class="shop-filter-btn' + (c.id === activeShopCat ? ' is-active' : '') + '" data-shop-cat="' + escapeHtml(c.id) + '" aria-pressed="' + (c.id === activeShopCat) + '">' + escapeHtml(c.label) + '</button>'
+      '<button type="button" class="shop-filter-btn' + (c.id === 'top20' ? ' is-top20-tab' : '') + (c.id === activeShopCat ? ' is-active' : '') + '" data-shop-cat="' + escapeHtml(c.id) + '" aria-pressed="' + (c.id === activeShopCat) + '">' + escapeHtml(c.label) + '</button>'
     ).join('') + '</div>';
 
     const cardsHtml = '<div class="shop-grid">' + items.map(it => {
+      const isDone = shopDone.has(it.id);
       const thumbHtml = unlocked
         ? '<button type="button" class="shop-thumb-btn" data-shop-open="' + escapeHtml(it.id) + '" aria-label="放大查看 ' + escapeHtml(it.name) + ' 包裝圖">' +
             '<span class="shop-thumb-loading" data-shop-loading="' + escapeHtml(it.id) + '">⏳ 解密包裝圖…</span>' +
@@ -683,14 +703,21 @@
             '<span>🔒 解鎖顯示離線包裝圖</span>' +
             '<button type="button" class="vault-locked-chip" data-vault-open>🔓 輸入密碼解鎖</button>' +
           '</div>';
-      return '<article class="shop-card">' +
+      const tagsHtml =
+        (it.top20 ? '<span class="shop-top20-pill">⭐ TOP 20</span>' : '') +
+        (it.maybeTag ? '<span class="shop-maybe-pill">' + escapeHtml(it.maybeTag) + '</span>' : '');
+      return '<article class="shop-card' + (it.top20 ? ' is-top20' : '') + (isDone ? ' is-bought' : '') + '">' +
         '<div class="shop-thumb-wrap">' +
           '<span class="shop-region-tag">' + escapeHtml(it.region) + '</span>' +
           (it.badge ? '<span class="shop-badge-tag">' + escapeHtml(it.badge) + '</span>' : '') +
           thumbHtml +
         '</div>' +
         '<div class="shop-body">' +
-          '<h3 class="shop-title">' + escapeHtml(it.name) + '</h3>' +
+          '<div class="shop-check-row">' +
+            '<label class="shop-check-label"><input type="checkbox" data-shop-check="' + escapeHtml(it.id) + '"' + (isDone ? ' checked' : '') + '><span>' + (isDone ? '✅ 已買／已吃' : '加入清單勾選') + '</span></label>' +
+            '<div>' + tagsHtml + '</div>' +
+          '</div>' +
+          '<h3 class="shop-title">' + (it.top20 ? '⭐ ' : '') + escapeHtml(it.name) + '</h3>' +
           '<p class="shop-jp" lang="ja">' + escapeHtml(it.jpName) + '</p>' +
           '<div class="shop-where">🛒 ' + escapeHtml(it.where) + '</div>' +
           '<p class="shop-tip">' + emphasize(it.tip) + '</p>' +
@@ -703,7 +730,7 @@
       '</article>';
     }).join('') + '</div>';
 
-    root.innerHTML = alertsHtml + refsHtml + bannerHtml + filtersHtml + cardsHtml;
+    root.innerHTML = alertsHtml + breakfastHtml + refsHtml + bannerHtml + progressHtml + filtersHtml + cardsHtml;
 
     if (unlocked && vault.loadShopImageUrl) {
       items.forEach(it => {
@@ -1023,6 +1050,14 @@
       renderShopGuide();
       return;
     }
+    const shopReset = e.target.closest('[data-shop-reset]');
+    if (shopReset) {
+      shopDone.clear();
+      if (storage && state.saveShopDone) state.saveShopDone(storage, []);
+      renderShopGuide();
+      showToast('↺ 已重置超市採買勾選清單');
+      return;
+    }
     const shopOpen = e.target.closest('[data-shop-open]');
     if (shopOpen) {
       openShopModal(shopOpen.dataset.shopOpen);
@@ -1125,6 +1160,17 @@
     storageOk = storage ? state.saveTasks(storage, [...checked]) : false;
     renderProgress();
   });
+
+  if ($('shop-guide-root')) {
+    $('shop-guide-root').addEventListener('change', e => {
+      const inp = e.target;
+      if (!inp.matches('[data-shop-check]')) return;
+      const id = inp.dataset.shopCheck;
+      if (inp.checked) shopDone.add(id); else shopDone.delete(id);
+      if (storage && state.saveShopDone) state.saveShopDone(storage, [...shopDone]);
+      renderShopGuide();
+    });
+  }
 
   renderProgress();
   rerenderVaultAwareViews();
