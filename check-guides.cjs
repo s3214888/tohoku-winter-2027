@@ -90,3 +90,9 @@ for (const b of window.TRIP.days[4].branches) {
   assert(routes?.some(t => t.start === '蔵王温泉' && t.end === '山形' && t.busOrigin === '38.1634125,140.3915364,蔵王温泉'));
   assert(routes.some(t => t.url === 'https://www.yamagatakotsu.jp/busroute1/c2z/'));
 }
+
+for (const route of [...window.TRIP.days[4].branches, window.TRIP.days[5]]) {
+  const last = route.events.at(-1);
+  assert(last.map === 'マックスバリュ山形駅西口店' && last.fold.legs.every(l => l.map));
+}
+assert(window.TRIP.days[6].events[1].transit.some(t => t.localBus && t.end === '市役所南口/山形県山形市'));
