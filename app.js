@@ -56,6 +56,12 @@
   const savedBranches = storage ? state.readBranches(storage) : {};
   let activeTheme = state.readTheme(storage, location.search);
   let pendingStaffId = null;
+  let activeShopCat = 'all';
+  let shopRenderToken = 0;
+
+  function shopImageSearchUrl(query) {
+    return 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(query || '');
+  }
 
   function applyTheme(themeId, persist) {
     if (!state.themes[themeId]) return;
@@ -473,6 +479,14 @@
         '</div>'
       );
     }
+    if (trip.shopGuide && /^(day-1|day-2|day-5|day-6|day-7|day-8|day-9|day-10)$/.test(day.id)) {
+      asideParts.push(
+        '<a class="shop-aside-cta" href="#shopping-guide">' +
+          '<strong>🍓 仙台・山形 採買圖鑑（20 款實拍包裝）↗</strong>' +
+          '<span>進超市／S-PAL 前速查草莓、零食、泡麵、冰品與布丁圖卡（解鎖離線可看＋日文問店員）</span>' +
+        '</a>'
+      );
+    }
     if (day.sources && day.sources.length) {
       asideParts.push(
         '<div class="aside-card">' +
@@ -603,11 +617,139 @@
       '</div>';
   }
 
+  function renderShopGuide() {
+    const root = $('shop-guide-root');
+    if (!root || !trip.shopGuide) return;
+    const sg = trip.shopGuide;
+    const unlocked = Boolean(vault && vault.isUnlocked());
+    const items = activeShopCat === 'all'
+      ? sg.items
+      : sg.items.filter(x => x.cat === activeShopCat);
+    const token = ++shopRenderToken;
+
+    const alertsHtml = '<div class="shop-alerts">' + sg.alerts.map(a =>
+      '<div class="shop-alert-box"><strong>' + escapeHtml(a.title) + '</strong><span>' + escapeHtml(a.text) + '</span></div>'
+    ).join('') + '</div>';
+
+    const bannerHtml = unlocked
+      ? ''
+      : '<div class="shop-lock-banner">' +
+          '<div><strong>🔒 實拍商品包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看全 20 款包裝圖＆放大問店員；未解鎖也可先點「🔍 搜最新實拍」連網查看。</span></div>' +
+          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看 20 款實拍包裝圖</button>' +
+        '</div>';
+
+    const filtersHtml = '<div class="shop-filters" role="tablist" aria-label="採買分類">' + sg.categories.map(c =>
+      '<button type="button" class="shop-filter-btn' + (c.id === activeShopCat ? ' is-active' : '') + '" data-shop-cat="' + escapeHtml(c.id) + '" aria-pressed="' + (c.id === activeShopCat) + '">' + escapeHtml(c.label) + '</button>'
+    ).join('') + '</div>';
+
+    const cardsHtml = '<div class="shop-grid">' + items.map(it => {
+      const thumbHtml = unlocked
+        ? '<button type="button" class="shop-thumb-btn" data-shop-open="' + escapeHtml(it.id) + '" aria-label="放大查看 ' + escapeHtml(it.name) + ' 包裝圖">' +
+            '<span class="shop-thumb-loading" data-shop-loading="' + escapeHtml(it.id) + '">⏳ 解密包裝圖…</span>' +
+            '<img class="shop-thumb-img" data-shop-img="' + escapeHtml(it.id) + '" alt="' + escapeHtml(it.name) + ' 實拍包裝圖" hidden>' +
+          '</button>'
+        : '<div class="shop-locked-placeholder">' +
+            '<span>🔒 解鎖顯示離線包裝圖</span>' +
+            '<button type="button" class="vault-locked-chip" data-vault-open>🔓 輸入密碼解鎖</button>' +
+          '</div>';
+      return '<article class="shop-card">' +
+        '<div class="shop-thumb-wrap">' +
+          '<span class="shop-region-tag">' + escapeHtml(it.region) + '</span>' +
+          (it.badge ? '<span class="shop-badge-tag">' + escapeHtml(it.badge) + '</span>' : '') +
+          thumbHtml +
+        '</div>' +
+        '<div class="shop-body">' +
+          '<h3 class="shop-title">' + escapeHtml(it.name) + '</h3>' +
+          '<p class="shop-jp" lang="ja">' + escapeHtml(it.jpName) + '</p>' +
+          '<div class="shop-where">🛒 ' + escapeHtml(it.where) + '</div>' +
+          '<p class="shop-tip">' + emphasize(it.tip) + '</p>' +
+          '<div class="shop-actions">' +
+            '<button type="button" class="shop-ask-btn" data-shop-open="' + escapeHtml(it.id) + '">' + (unlocked ? '🔍 放大＆問店員' : '🗣️ 日文問店員卡') + '</button>' +
+            '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + shopImageSearchUrl(it.jpName) + '">🖼️ 搜實拍 ↗</a>' +
+            (it.map ? '<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(it.map) + '">📍 地圖 ↗</a>' : '') +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('') + '</div>';
+
+    root.innerHTML = alertsHtml + bannerHtml + filtersHtml + cardsHtml;
+
+    if (unlocked && vault.loadShopImageUrl) {
+      items.forEach(it => {
+        vault.loadShopImageUrl(it.id).then(url => {
+          if (token !== shopRenderToken) return;
+          const img = root.querySelector('[data-shop-img="' + it.id + '"]');
+          const ld = root.querySelector('[data-shop-loading="' + it.id + '"]');
+          if (img) { img.src = url; img.hidden = false; }
+          if (ld) ld.hidden = true;
+        }).catch(() => {
+          if (token !== shopRenderToken) return;
+          const ld = root.querySelector('[data-shop-loading="' + it.id + '"]');
+          if (ld) ld.textContent = '⚠️ 暫無法載入離線圖，請點下方「🖼️ 搜實拍」';
+        });
+      });
+    }
+  }
+
+  async function openShopModal(itemId) {
+    if (!trip.shopGuide) return;
+    const it = trip.shopGuide.items.find(x => x.id === itemId);
+    if (!it) return;
+    const modal = $('shop-modal');
+    if (!modal) return;
+    $('shop-modal-badge').textContent = it.region + (it.badge ? ' · ' + it.badge : '');
+    $('shop-modal-title').textContent = it.name;
+    $('shop-modal-jp').textContent = it.askJp || ('すみません、「' + it.jpName + '」はどこにありますか？');
+    $('shop-modal-meta').innerHTML =
+      '<strong>🛒 哪裡買：</strong>' + escapeHtml(it.where) + '<br>' +
+      '<strong>💡 重點：</strong>' + emphasize(it.tip);
+    $('shop-modal-search').href = shopImageSearchUrl(it.jpName);
+    const mapEl = $('shop-modal-map');
+    if (it.map) {
+      mapEl.href = state.mapUrl(it.map);
+      mapEl.hidden = false;
+    } else {
+      mapEl.hidden = true;
+    }
+
+    const img = $('shop-modal-img');
+    const ld = $('shop-modal-loading');
+    img.hidden = true;
+    img.removeAttribute('src');
+    ld.hidden = false;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    if (!vault || !vault.isUnlocked()) {
+      ld.innerHTML = '🔒 目前未解鎖憑證密碼。<button type="button" class="vault-locked-chip" data-vault-open style="margin-left:6px">🔓 立即解鎖看實拍圖</button>';
+      return;
+    }
+    ld.textContent = '⏳ 本機 AES-256 解密包裝圖中…';
+    try {
+      const url = await vault.loadShopImageUrl(it.id);
+      img.src = url;
+      img.alt = it.name + ' 實體包裝參考圖';
+      img.hidden = false;
+      ld.hidden = true;
+    } catch (_) {
+      ld.textContent = '⚠️ 離線圖檔尚未快取，請點下方「🔍 Google 搜最新實拍包裝」';
+    }
+  }
+
+  function closeShopModal() {
+    const modal = $('shop-modal');
+    if (modal) modal.hidden = true;
+    if (($('vault-modal') && $('vault-modal').hidden) && ($('staff-modal') && $('staff-modal').hidden)) {
+      document.body.style.overflow = '';
+    }
+  }
+
   function rerenderVaultAwareViews() {
     renderVaultStatusChrome();
     renderFlights();
     renderHotels();
     renderReservations();
+    renderShopGuide();
     renderVjwCard();
     renderDay(activeDayId);
   }
@@ -745,6 +887,7 @@
 
   function closeAllModals() {
     if ($('proof-modal')) $('proof-modal').hidden = true;
+    if ($('shop-modal')) $('shop-modal').hidden = true;
     if ($('vault-modal')) $('vault-modal').hidden = true;
     if ($('staff-modal')) $('staff-modal').hidden = true;
     document.body.style.overflow = '';
@@ -843,6 +986,21 @@
       closeProofLightbox();
       return;
     }
+    const shopCat = e.target.closest('[data-shop-cat]');
+    if (shopCat) {
+      activeShopCat = shopCat.dataset.shopCat || 'all';
+      renderShopGuide();
+      return;
+    }
+    const shopOpen = e.target.closest('[data-shop-open]');
+    if (shopOpen) {
+      openShopModal(shopOpen.dataset.shopOpen);
+      return;
+    }
+    if (e.target.closest('[data-shop-close]') || e.target.id === 'shop-modal') {
+      closeShopModal();
+      return;
+    }
     const staffBtn = e.target.closest('[data-staff-open]');
     if (staffBtn) {
       openStaffModal(staffBtn.dataset.staffOpen);
@@ -890,6 +1048,7 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if ($('proof-modal') && !$('proof-modal').hidden) closeProofLightbox();
+      else if ($('shop-modal') && !$('shop-modal').hidden) closeShopModal();
       else closeAllModals();
     }
   });

@@ -1,14 +1,15 @@
-/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof Precache) */
-const CACHE_NAME = 'tohoku-winter-2027-v30';
+/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & Shop Precache) */
+const CACHE_NAME = 'tohoku-winter-2027-v31';
 const VER = '20261227-mail';
+const SHOP_VER = '20261228-shop';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './styles.css?v=20261227-line',
-  './data.js?v=20261228-city',
+  './styles.css?v=' + SHOP_VER,
+  './data.js?v=' + SHOP_VER,
   './state.js?v=' + VER,
-  './vault.js?v=' + VER,
-  './app.js?v=20261228-city',
+  './vault.js?v=' + SHOP_VER,
+  './app.js?v=' + SHOP_VER,
   './vault.enc.json?v=' + VER,
   './favicon.svg',
   './manifest.webmanifest',
@@ -27,7 +28,27 @@ const PRECACHE_URLS = [
   './proofs/res-uokigaruni.enc?v=' + VER,
   './proofs/res-kyosen.enc?v=' + VER,
   './proofs/res-tenkai.enc?v=' + VER,
-  './proofs/res-kaku.enc?v=' + VER
+  './proofs/res-kaku.enc?v=' + VER,
+  './shop-img/strawberry-mouikko.enc?v=' + SHOP_VER,
+  './shop-img/strawberry-nikoniko.enc?v=' + SHOP_VER,
+  './shop-img/strawberry-migaki.enc?v=' + SHOP_VER,
+  './shop-img/strawberry-awayuki.enc?v=' + SHOP_VER,
+  './shop-img/snack-oranda.enc?v=' + SHOP_VER,
+  './shop-img/snack-milkcake.enc?v=' + SHOP_VER,
+  './shop-img/snack-denroku.enc?v=' + SHOP_VER,
+  './shop-img/snack-shimikarisen.enc?v=' + SHOP_VER,
+  './shop-img/snack-jyuhyo.enc?v=' + SHOP_VER,
+  './shop-img/snack-haginotsuki.enc?v=' + SHOP_VER,
+  './shop-img/snack-kikufuku.enc?v=' + SHOP_VER,
+  './shop-img/noodle-bagoon.enc?v=' + SHOP_VER,
+  './shop-img/noodle-torichuka.enc?v=' + SHOP_VER,
+  './shop-img/noodle-ryushanghai.enc?v=' + SHOP_VER,
+  './shop-img/noodle-konpiraso.enc?v=' + SHOP_VER,
+  './shop-img/ice-zundashake.enc?v=' + SHOP_VER,
+  './shop-img/ice-fromzao.enc?v=' + SHOP_VER,
+  './shop-img/pudding-yamagata.enc?v=' + SHOP_VER,
+  './shop-img/pudding-tamagoya.enc?v=' + SHOP_VER,
+  './shop-img/pudding-ohayo.enc?v=' + SHOP_VER
 ];
 
 self.addEventListener('install', event => {

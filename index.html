@@ -26,11 +26,11 @@
       if (m) m.setAttribute('content', valid[t]);
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261227-line">
-  <script defer src="./data.js?v=20261228-city"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261228-shop">
+  <script defer src="./data.js?v=20261228-shop"></script>
   <script defer src="./state.js?v=20261227-mail"></script>
-  <script defer src="./vault.js?v=20261227-mail"></script>
-  <script defer src="./app.js?v=20261228-city"></script>
+  <script defer src="./vault.js?v=20261228-shop"></script>
+  <script defer src="./app.js?v=20261228-shop"></script>
 </head>
 <body>
   <a href="#itinerary" class="skip-link">跳至每日行程</a>
@@ -43,6 +43,7 @@
       <a href="#itinerary">每日行程</a>
       <a href="#stays">4 間旅宿</a>
       <a href="#reservations">餐廳與訂位</a>
+      <a href="#shopping-guide">採買圖鑑</a>
       <a href="#checklist">行前待辦</a>
       <a class="nav-vote-pill" href="#day-9">Day 9 天海已訂</a>
       <button type="button" class="nav-vault-pill" id="vault-nav-btn" data-vault-open>🔒 解鎖憑證</button>
@@ -280,6 +281,17 @@
       <div id="reservation-list" class="reservation-grid"></div>
     </section>
 
+    <section class="shop-section wrap" id="shopping-guide" aria-labelledby="shop-title">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">SHOPPING VISUAL GUIDE · ENCRYPTED OFFLINE</span>
+          <h2 id="shop-title">🍓 仙台・山形 採買圖鑑（20 款實拍包裝）</h2>
+        </div>
+        <p>輸入團員密碼解鎖後即於本機離線顯示 20 款草莓、零食、泡麵、冰品與布丁包裝圖；點圖可全螢幕放大並出示日文問店員！</p>
+      </div>
+      <div id="shop-guide-root"></div>
+    </section>
+
     <section class="checklist-section" id="checklist" aria-labelledby="checklist-title">
       <div class="wrap" id="vjw-section">
         <div id="vjw-card" class="vjw-card"></div>
@@ -422,6 +434,31 @@
       <div class="proof-stage" id="proof-stage">
         <p class="proof-loading" id="proof-loading">⏳ 本機解密原信憑證圖中…</p>
         <img id="proof-img" class="proof-img" alt="原始確認信截圖憑證" hidden>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Shopping Product & Show-to-Clerk Lightbox -->
+  <div class="modal-backdrop is-proof" id="shop-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+    <div class="shop-modal-card">
+      <div class="staff-top">
+        <span class="staff-badge" id="shop-modal-badge"></span>
+        <button type="button" class="modal-close" data-shop-close aria-label="關閉商品卡">✕</button>
+      </div>
+      <h3 class="shop-modal-title" id="shop-modal-title"></h3>
+      <div class="shop-modal-img-wrap" id="shop-modal-img-wrap">
+        <p class="shop-modal-loading" id="shop-modal-loading">⏳ 本機解密包裝圖中…</p>
+        <img id="shop-modal-img" class="shop-modal-img" alt="商品實體包裝參考圖" hidden>
+      </div>
+      <div class="staff-phrase-box shop-modal-phrase">
+        <span class="staff-phrase-tag">🇯🇵 店員さんにそのまま見せてください（直接給超市／賣場店員看）</span>
+        <p id="shop-modal-jp" lang="ja"></p>
+      </div>
+      <div class="shop-modal-meta" id="shop-modal-meta"></div>
+      <div class="shop-modal-actions">
+        <a id="shop-modal-search" class="map-link" target="_blank" rel="noopener noreferrer" href="#">🔍 Google 搜最新實拍包裝 ↗</a>
+        <a id="shop-modal-map" class="ext-link" target="_blank" rel="noopener noreferrer" href="#" hidden>📍 店家 Google Maps ↗</a>
+        <button type="button" class="staff-close-big" data-shop-close>關閉商品圖卡</button>
       </div>
     </div>
   </div>

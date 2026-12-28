@@ -1276,3 +1276,130 @@ p { overflow-wrap: anywhere; }
 .taxi-contact a{color:#135437;font-weight:700;padding:5px}
 .taxi-contact a:first-child{background:#08743b;color:white;text-decoration:none;padding:12px;border-radius:9px}
 .taxi-contact small{font-size:13px}
+
+
+/* Encrypted Offline Shopping Visual Guide (Option A) */
+.shop-section { padding: 48px 0 32px; }
+.shop-alerts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  margin-bottom: 16px;
+}
+.shop-alert-box {
+  background: var(--gold-soft); border: 1px solid rgba(var(--gold-rgb), .42);
+  border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.5; color: var(--ink);
+}
+.shop-alert-box strong { display: block; color: var(--gold-deep); font-size: 13px; margin-bottom: 3px; }
+.shop-lock-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 14px 16px; margin-bottom: 16px; border-radius: 14px;
+  background: var(--ice); border: 1.5px solid rgba(var(--accent-rgb), .24);
+}
+.shop-lock-banner strong { display: block; font-size: 14.5px; color: var(--blue-deep); }
+.shop-lock-banner span { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.shop-filters {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px;
+}
+.shop-filter-btn {
+  padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .15s ease;
+}
+.shop-filter-btn.is-active {
+  background: var(--blue); color: #fff; border-color: var(--blue);
+  box-shadow: 0 4px 12px rgba(var(--accent-rgb), .22);
+}
+.shop-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+}
+.shop-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 15px;
+  box-shadow: var(--shadow); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.shop-thumb-wrap {
+  position: relative; width: 100%; aspect-ratio: 4 / 3;
+  background: #ffffff; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  padding: 8px; box-sizing: border-box;
+}
+.shop-thumb-btn {
+  width: 100%; height: 100%; border: none; background: transparent; padding: 0;
+  cursor: zoom-in; display: flex; align-items: center; justify-content: center;
+}
+.shop-thumb-img {
+  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px;
+}
+.shop-thumb-loading {
+  font-size: 12.5px; color: #64748b; font-weight: 700; text-align: center; padding: 8px;
+}
+.shop-locked-placeholder {
+  width: 100%; height: 100%; background: var(--surface-tint); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px; text-align: center;
+}
+.shop-locked-placeholder span { font-size: 12px; color: var(--muted); font-weight: 700; }
+.shop-region-tag {
+  position: absolute; top: 8px; left: 8px; z-index: 2;
+  background: rgba(15, 23, 42, .82); color: #fff;
+  font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+}
+.shop-badge-tag {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+}
+.shop-body {
+  padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1;
+}
+.shop-title { font-size: 15.5px; font-weight: 800; color: var(--blue-deep); line-height: 1.35; margin: 0; }
+.shop-jp { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0; }
+.shop-where {
+  font-size: 12px; font-weight: 700; color: var(--blue);
+  background: var(--ice); padding: 4px 8px; border-radius: 7px; line-height: 1.4;
+}
+.shop-tip { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; margin: 0; flex: 1; }
+.shop-actions {
+  margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.shop-actions .map-link, .shop-actions .ext-link, .shop-actions .shop-ask-btn {
+  font-size: 12px; padding: 5px 9px; border-radius: 8px;
+}
+.shop-ask-btn {
+  border: 1px solid var(--blue); background: var(--blue); color: #fff; font-weight: 700; cursor: pointer;
+}
+.shop-ask-btn:hover { opacity: .92; }
+
+.shop-aside-cta {
+  display: block; padding: 13px 15px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--gold-soft), var(--card));
+  border: 1.5px solid rgba(var(--gold-rgb), .5);
+  color: var(--blue-deep); text-decoration: none;
+}
+.shop-aside-cta strong { display: block; font-size: 14.5px; }
+.shop-aside-cta span { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; }
+
+.shop-modal-card {
+  width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+  background: #fff; color: #0f172a; border-radius: 20px; padding: 20px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .55); border: 2px solid var(--blue);
+}
+.shop-modal-title { margin: 10px 0 0; font-size: clamp(19px, 4.2vw, 24px); font-weight: 900; color: #0f172a; line-height: 1.3; }
+.shop-modal-img-wrap {
+  margin-top: 12px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px;
+  padding: 12px; display: flex; align-items: center; justify-content: center; min-height: 200px;
+}
+.shop-modal-img { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; }
+.shop-modal-loading { font-size: 13px; color: #475569; font-weight: 700; text-align: center; }
+.shop-modal-phrase p { font-size: 19px; line-height: 1.55; margin: 0; }
+.shop-modal-meta {
+  margin-top: 12px; font-size: 13px; color: #334155; background: #f8fafc;
+  border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; line-height: 1.55;
+}
+.shop-modal-actions {
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+@media (max-width: 760px) {
+  .shop-alerts { grid-template-columns: 1fr; }
+  .shop-grid { grid-template-columns: 1fr; }
+  .shop-modal-card { padding: 16px; border-radius: 16px; }
+}

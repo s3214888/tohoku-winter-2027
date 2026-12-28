@@ -3,12 +3,14 @@
 
   const VAULT_STORAGE_KEY = 'tohoku-wagyu-2027-vault-k-v1';
   const VAULT_VER = '20261227-mail';
+  const SHOP_IMG_VER = '20261228-shop';
   const VAULT_URL = './vault.enc.json?v=' + VAULT_VER;
 
   let envelopeCache = null;
   let aesKeyCache = null;
   let decryptedData = null;
   const proofUrlCache = new Map();
+  const shopUrlCache = new Map();
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -66,6 +68,10 @@
       try { URL.revokeObjectURL(url); } catch (_) {}
     }
     proofUrlCache.clear();
+    for (const url of shopUrlCache.values()) {
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }
+    shopUrlCache.clear();
   }
 
   function matchEventVaultId(dayId, title) {
@@ -126,6 +132,27 @@
       const blob = new Blob([plainBuf], { type: 'image/webp' });
       const blobUrl = URL.createObjectURL(blob);
       proofUrlCache.set(id, blobUrl);
+      return blobUrl;
+    },
+    async loadShopImageUrl(id) {
+      if (!this.isUnlocked()) throw new Error('請先解鎖團員憑證');
+      if (!id) throw new Error('缺少商品編號');
+      if (shopUrlCache.has(id)) return shopUrlCache.get(id);
+
+      const res = await fetch('./shop-img/' + encodeURIComponent(id) + '.enc?v=' + SHOP_IMG_VER);
+      if (!res.ok) throw new Error('無法讀取加密商品圖（HTTP ' + res.status + '）');
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.length <= 28) throw new Error('商品圖格式異常');
+      const iv = buf.subarray(0, 12);
+      const ct = buf.subarray(12);
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        aesKeyCache,
+        ct
+      );
+      const blob = new Blob([plainBuf], { type: 'image/webp' });
+      const blobUrl = URL.createObjectURL(blob);
+      shopUrlCache.set(id, blobUrl);
       return blobUrl;
     },
     async unlock(passphrase, remember, storage) {
