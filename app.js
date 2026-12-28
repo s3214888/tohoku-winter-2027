@@ -482,8 +482,8 @@
     if (trip.shopGuide && /^(day-1|day-2|day-5|day-6|day-7|day-8|day-9|day-10)$/.test(day.id)) {
       asideParts.push(
         '<a class="shop-aside-cta" href="#shopping-guide">' +
-          '<strong>🍓 仙台・山形 採買圖鑑（20 款實拍包裝）↗</strong>' +
-          '<span>進超市／S-PAL 前速查草莓、零食、泡麵、冰品與布丁圖卡（解鎖離線可看＋日文問店員）</span>' +
+          '<strong>🍓 超市當地現吃必買圖鑑（33 款實拍包裝）↗</strong>' +
+          '<span>飯店宵夜・車上解饞・暖氣房吃冰（含草莓、濃郁鮮奶、即沖杯麵、熟食布丁與超市據點）</span>' +
         '</a>'
       );
     }
@@ -631,11 +631,42 @@
       '<div class="shop-alert-box"><strong>' + escapeHtml(a.title) + '</strong><span>' + escapeHtml(a.text) + '</span></div>'
     ).join('') + '</div>';
 
+    const refParts = [];
+    if (sg.milkMemo && sg.milkMemo.length) {
+      const openMilk = activeShopCat === 'milk' ? ' open' : '';
+      refParts.push(
+        '<details class="shop-ref-fold"' + openMilk + '>' +
+          '<summary>🥛 挑奶備忘（殺菌法・乳脂關鍵字・純鮮奶紙盒缺口辨識）</summary>' +
+          '<div class="shop-ref-body"><ul>' + sg.milkMemo.map(m => '<li>' + emphasize(m) + '</li>').join('') + '</ul></div>' +
+        '</details>'
+      );
+    }
+    if (sg.hubs && sg.hubs.length) {
+      refParts.push(
+        '<details class="shop-ref-fold">' +
+          '<summary>🛒 仙台／山形 超市據點備忘（營業時間・LOPIA 僅現金・Google Maps）</summary>' +
+          '<div class="shop-ref-body"><div class="shop-hubs-grid">' +
+            sg.hubs.map(g =>
+              '<div class="shop-hub-group"><h4>' + escapeHtml(g.area) + '</h4>' +
+                g.stores.map(st =>
+                  '<div class="shop-hub-item"><strong>' + escapeHtml(st.name) + '</strong>' +
+                  '<p>' + emphasize(st.detail) + '</p>' +
+                  '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(st.map) + '">' + icon('map') + 'Google Maps ↗</a></div>'
+                ).join('') +
+              '</div>'
+            ).join('') +
+          '</div>' +
+          (sg.hubTip ? '<div class="shop-hub-tip">' + escapeHtml(sg.hubTip) + '</div>' : '') +
+          '</div></details>'
+      );
+    }
+    const refsHtml = refParts.length ? '<div class="shop-ref-stack">' + refParts.join('') + '</div>' : '';
+
     const bannerHtml = unlocked
       ? ''
       : '<div class="shop-lock-banner">' +
-          '<div><strong>🔒 實拍商品包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看全 20 款包裝圖＆放大問店員；未解鎖也可先點「🔍 搜最新實拍」連網查看。</span></div>' +
-          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看 20 款實拍包裝圖</button>' +
+          '<div><strong>🔒 33 款實拍包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看全部 33 款包裝圖＆放大問店員；未解鎖亦可先點「🖼️ 搜實拍」連網查看。</span></div>' +
+          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看 33 款實拍包裝圖</button>' +
         '</div>';
 
     const filtersHtml = '<div class="shop-filters" role="tablist" aria-label="採買分類">' + sg.categories.map(c =>
@@ -672,7 +703,7 @@
       '</article>';
     }).join('') + '</div>';
 
-    root.innerHTML = alertsHtml + bannerHtml + filtersHtml + cardsHtml;
+    root.innerHTML = alertsHtml + refsHtml + bannerHtml + filtersHtml + cardsHtml;
 
     if (unlocked && vault.loadShopImageUrl) {
       items.forEach(it => {

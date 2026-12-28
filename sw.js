@@ -1,7 +1,7 @@
-/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & Shop Precache) */
-const CACHE_NAME = 'tohoku-winter-2027-v31';
+/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & 33 Local-Eat Shop Precache) */
+const CACHE_NAME = 'tohoku-winter-2027-v32';
 const VER = '20261227-mail';
-const SHOP_VER = '20261228-shop';
+const SHOP_VER = '20261228-localeat';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -32,23 +32,36 @@ const PRECACHE_URLS = [
   './shop-img/strawberry-mouikko.enc?v=' + SHOP_VER,
   './shop-img/strawberry-nikoniko.enc?v=' + SHOP_VER,
   './shop-img/strawberry-migaki.enc?v=' + SHOP_VER,
-  './shop-img/strawberry-awayuki.enc?v=' + SHOP_VER,
-  './shop-img/snack-oranda.enc?v=' + SHOP_VER,
-  './shop-img/snack-milkcake.enc?v=' + SHOP_VER,
-  './shop-img/snack-denroku.enc?v=' + SHOP_VER,
-  './shop-img/snack-shimikarisen.enc?v=' + SHOP_VER,
-  './shop-img/snack-jyuhyo.enc?v=' + SHOP_VER,
-  './shop-img/snack-haginotsuki.enc?v=' + SHOP_VER,
-  './shop-img/snack-kikufuku.enc?v=' + SHOP_VER,
-  './shop-img/noodle-bagoon.enc?v=' + SHOP_VER,
-  './shop-img/noodle-torichuka.enc?v=' + SHOP_VER,
+  './shop-img/strawberry-yogurt.enc?v=' + SHOP_VER,
+  './shop-img/milk-beko.enc?v=' + SHOP_VER,
+  './shop-img/milk-yamabe.enc?v=' + SHOP_VER,
+  './shop-img/milk-koiwai37.enc?v=' + SHOP_VER,
+  './shop-img/milk-kuzumaki.enc?v=' + SHOP_VER,
+  './shop-img/milk-tajiri.enc?v=' + SHOP_VER,
+  './shop-img/milk-yotsuba40.enc?v=' + SHOP_VER,
+  './shop-img/milk-hiruzen.enc?v=' + SHOP_VER,
   './shop-img/noodle-ryushanghai.enc?v=' + SHOP_VER,
-  './shop-img/noodle-konpiraso.enc?v=' + SHOP_VER,
-  './shop-img/ice-zundashake.enc?v=' + SHOP_VER,
+  './shop-img/noodle-7p-sendaimiso.enc?v=' + SHOP_VER,
+  './shop-img/noodle-7p-torichuka.enc?v=' + SHOP_VER,
+  './shop-img/noodle-sugomen.enc?v=' + SHOP_VER,
+  './shop-img/noodle-bagoon.enc?v=' + SHOP_VER,
+  './shop-img/cookie-makoron.enc?v=' + SHOP_VER,
+  './shop-img/snack-oranda.enc?v=' + SHOP_VER,
+  './shop-img/cookie-peanut.enc?v=' + SHOP_VER,
+  './shop-img/cookie-karinto.enc?v=' + SHOP_VER,
+  './shop-img/otsumami-smocchi.enc?v=' + SHOP_VER,
+  './shop-img/otsumami-sasakama.enc?v=' + SHOP_VER,
+  './shop-img/otsumami-karupasu.enc?v=' + SHOP_VER,
+  './shop-img/otsumami-dondon.enc?v=' + SHOP_VER,
+  './shop-img/snack-denroku.enc?v=' + SHOP_VER,
   './shop-img/ice-fromzao.enc?v=' + SHOP_VER,
-  './shop-img/pudding-yamagata.enc?v=' + SHOP_VER,
-  './shop-img/pudding-tamagoya.enc?v=' + SHOP_VER,
-  './shop-img/pudding-ohayo.enc?v=' + SHOP_VER
+  './shop-img/ice-rakuo.enc?v=' + SHOP_VER,
+  './shop-img/ice-yawamochi.enc?v=' + SHOP_VER,
+  './shop-img/ice-yamagata-sorbet.enc?v=' + SHOP_VER,
+  './shop-img/pudding-benishizuku.enc?v=' + SHOP_VER,
+  './shop-img/pudding-rakuo.enc?v=' + SHOP_VER,
+  './shop-img/pudding-namazunda.enc?v=' + SHOP_VER,
+  './shop-img/special-ujie.enc?v=' + SHOP_VER
 ];
 
 self.addEventListener('install', event => {
