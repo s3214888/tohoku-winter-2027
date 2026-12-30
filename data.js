@@ -1,5 +1,5 @@
 window.TRIP = {
-  "updated": "2026/12/27",
+  "updated": "2026/12/31",
   "flights": [
     {
       "vaultId": "flight-go",
