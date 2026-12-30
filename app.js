@@ -802,12 +802,84 @@
     }
   }
 
+  function renderBudget() {
+    const root = $('budget-root');
+    if (!root || !trip.budget) return;
+    const b = trip.budget;
+
+    const kpisHtml = '<div class="budget-kpi-grid">' + b.kpis.map(k =>
+      '<div class="budget-kpi' + (k.highlight ? ' is-highlight' : '') + '">' +
+        '<span class="budget-kpi-label">' + escapeHtml(k.label) + '</span>' +
+        '<div class="budget-kpi-main">' + escapeHtml(k.main) + '</div>' +
+        '<div class="budget-kpi-sub">' + emphasize(k.sub) + '</div>' +
+      '</div>'
+    ).join('') + '</div>';
+
+    const mainTable =
+      '<div class="budget-table-wrap"><table class="budget-table">' +
+        '<thead><tr><th>項目</th><th>明細與最新基準</th><th class="num">每人（JPY）</th><th class="num">台幣參考（@0.21）</th><th>狀態</th></tr></thead>' +
+        '<tbody>' + b.rows.map(r =>
+          '<tr' + (r.isTotal ? ' class="is-total"' : '') + '>' +
+            '<td><strong>' + escapeHtml(r.item) + '</strong></td>' +
+            '<td>' + emphasize(r.detail) + '</td>' +
+            '<td class="num">' + escapeHtml(r.jpy) + '</td>' +
+            '<td class="num">' + escapeHtml(r.twd) + '</td>' +
+            '<td>' + escapeHtml(r.status) + '</td>' +
+          '</tr>'
+        ).join('') + '</tbody>' +
+      '</table></div>';
+
+    const notesHtml =
+      '<div class="budget-note-grid">' +
+        '<div class="budget-note-card"><strong>💳 信用卡感應 vs Suica（不可照札幌方式！）</strong><ul>' +
+          b.transitPayNotes.map(x => '<li>' + emphasize(x) + '</li>').join('') +
+        '</ul></div>' +
+        '<div class="budget-note-card"><strong>🎫 一日券／周遊券試算：全部不用買！</strong><ul>' +
+          b.passVerdict.map(x => '<li>' + emphasize(x) + '</li>').join('') +
+        '</ul></div>' +
+      '</div>';
+
+    const foldsHtml =
+      '<div class="shop-ref-stack">' +
+        '<details class="shop-ref-fold">' +
+          '<summary>🏨 四館分房現場刷卡速查（每房實付・地方稅・免費取消死線＋櫃檯日文拆帳句）</summary>' +
+          '<div class="shop-ref-body">' +
+            '<div class="budget-table-wrap"><table class="budget-table">' +
+              '<thead><tr><th>飯店（晚數）</th><th class="num">每房房費</th><th>每房地方稅</th><th class="num">每房實付</th><th class="num">每人</th><th>免費取消截止（台灣）</th></tr></thead>' +
+              '<tbody>' + b.hotelsSplit.map(h =>
+                '<tr><td><strong>' + escapeHtml(h.name) + '</strong></td><td class="num">' + escapeHtml(h.room) + '</td><td>' + escapeHtml(h.tax) + '</td><td class="num"><strong>' + escapeHtml(h.total) + '</strong></td><td class="num">' + escapeHtml(h.perPerson) + '</td><td>' + emphasize(h.cancel) + '</td></tr>'
+              ).join('') + '</tbody>' +
+            '</table></div>' +
+            '<div class="budget-phrase-bar">' +
+              '<span>🇯🇵 櫃檯拆帳出示句：<strong lang="ja">' + escapeHtml(b.splitPhrase) + '</strong></span>' +
+              '<button type="button" class="shop-progress-reset" data-copy="' + escapeHtml(b.splitPhrase) + '">📋 複製日文</button>' +
+            '</div>' +
+          '</div>' +
+        '</details>' +
+        '<details class="shop-ref-fold">' +
+          '<summary>🚆 逐段交通 2026/3/14 新運賃明細＆日圓現金準備建議（¥25,000–¥40,000／人）</summary>' +
+          '<div class="shop-ref-body">' +
+            '<div class="budget-table-wrap"><table class="budget-table">' +
+              '<thead><tr><th>日別</th><th>交通工具與區間</th><th class="num">單人費率</th><th>付款與注意事項</th></tr></thead>' +
+              '<tbody>' + b.fareLegs.map(f =>
+                '<tr><td><strong>' + escapeHtml(f.day) + '</strong></td><td>' + escapeHtml(f.leg) + '</td><td class="num">' + escapeHtml(f.fare) + '</td><td>' + emphasize(f.note) + '</td></tr>'
+              ).join('') + '</tbody>' +
+            '</table></div>' +
+            '<ul>' + b.cashGuide.map(c => '<li>' + emphasize(c) + '</li>').join('') + '</ul>' +
+          '</div>' +
+        '</details>' +
+      '</div>';
+
+    root.innerHTML = kpisHtml + mainTable + notesHtml + foldsHtml;
+  }
+
   function rerenderVaultAwareViews() {
     renderVaultStatusChrome();
     renderFlights();
     renderHotels();
     renderReservations();
     renderShopGuide();
+    renderBudget();
     renderVjwCard();
     renderDay(activeDayId);
   }

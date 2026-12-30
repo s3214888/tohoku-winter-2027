@@ -26,11 +26,11 @@
       if (m) m.setAttribute('content', valid[t]);
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261228-v2shop">
-  <script defer src="./data.js?v=20261228-v2shop"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261231-budget">
+  <script defer src="./data.js?v=20261231-budget"></script>
   <script defer src="./state.js?v=20261228-v2shop"></script>
   <script defer src="./vault.js?v=20261228-v2shop"></script>
-  <script defer src="./app.js?v=20261228-v2shop"></script>
+  <script defer src="./app.js?v=20261231-budget"></script>
 </head>
 <body>
   <a href="#itinerary" class="skip-link">跳至每日行程</a>
@@ -44,6 +44,7 @@
       <a href="#stays">4 間旅宿</a>
       <a href="#reservations">餐廳與訂位</a>
       <a href="#shopping-guide">採買圖鑑</a>
+      <a href="#budget-section">預算總表</a>
       <a href="#checklist">行前待辦</a>
       <a class="nav-vote-pill" href="#day-9">Day 9 天海已訂</a>
       <button type="button" class="nav-vault-pill" id="vault-nav-btn" data-vault-open>🔒 解鎖憑證</button>
@@ -290,6 +291,17 @@
         <p>鎖定飯店宵夜、車上點心、藏王出發前早餐、暖氣房吃冰，排除伴手禮盒與開火乾麵；支援 ⭐ TOP 20 篩選、可勾選採買清單（本機離線保存），解鎖密碼離線顯示 49 款實拍包裝圖＆問店員大字卡！</p>
       </div>
       <div id="shop-guide-root"></div>
+    </section>
+
+    <section class="budget-section wrap" id="budget-section" aria-labelledby="budget-title">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">2026/12/31 AUDITED BUDGET &amp; TRANSIT PASS CHECK</span>
+          <h2 id="budget-title">💰 2027 東北 10 日最新預算與交通票務總表</h2>
+        </div>
+        <p>已全面套用 JR 東日本 2026/3/14 運賃改定、瑞巖寺／山寺／松島吃到飽最新票價與 4 館核定實付；含分房結帳表、信用卡感應 vs Suica 與一日券免買試算。</p>
+      </div>
+      <div id="budget-root"></div>
     </section>
 
     <section class="checklist-section" id="checklist" aria-labelledby="checklist-title">

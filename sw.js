@@ -1,15 +1,16 @@
-/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & 49 V2.0 Local-Eat Shop Precache) */
-const CACHE_NAME = 'tohoku-winter-2027-v33';
+/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & 49 V2.0 Local-Eat Shop Precache + Audited Budget v34) */
+const CACHE_NAME = 'tohoku-winter-2027-v34';
 const VER = '20261227-mail';
 const SHOP_VER = '20261228-v2shop';
+const UI_VER = '20261231-budget';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './styles.css?v=' + SHOP_VER,
-  './data.js?v=' + SHOP_VER,
+  './styles.css?v=' + UI_VER,
+  './data.js?v=' + UI_VER,
   './state.js?v=' + SHOP_VER,
   './vault.js?v=' + SHOP_VER,
-  './app.js?v=' + SHOP_VER,
+  './app.js?v=' + UI_VER,
   './vault.enc.json?v=' + VER,
   './favicon.svg',
   './manifest.webmanifest',
