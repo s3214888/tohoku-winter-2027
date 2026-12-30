@@ -485,8 +485,8 @@
       const totalShop = trip.shopGuide.items.length;
       asideParts.push(
         '<a class="shop-aside-cta" href="#shopping-guide">' +
-          '<strong>🍓 超市現吃必買圖鑑 V2.0（' + totalShop + ' 款・含 ⭐ TOP 20）↗</strong>' +
-          '<span>飯店宵夜・車上點心・1/14 晚先買藏王早餐・暖氣房吃冰（支援本機勾選＋離線實拍問店員）</span>' +
+          '<strong>🍓 超市＋超商現吃必買圖鑑 V3.0（' + totalShop + ' 款・含 ⭐ TOP 20）↗</strong>' +
+          '<span>三大超商草莓季・山形西口あじまん・1/14 晚先買藏王早餐・暖氣房吃冰（本機勾選＋問店員卡）</span>' +
         '</a>'
       );
     }
@@ -625,6 +625,7 @@
     if (!root || !trip.shopGuide) return;
     const sg = trip.shopGuide;
     const totalCount = sg.items.length;
+    const encCount = sg.items.filter(x => x.hasEnc !== false).length;
     const top20Items = sg.items.filter(x => x.top20);
     const doneCount = sg.items.filter(x => shopDone.has(x.id)).length;
     const doneTop20 = top20Items.filter(x => shopDone.has(x.id)).length;
@@ -645,10 +646,18 @@
       : '';
 
     const refParts = [];
+    if (sg.konbini && sg.konbini.length) {
+      refParts.push(
+        '<details class="shop-ref-fold" open>' +
+          '<summary>🏪 三大超商快攻（剛好撞上 2027/1/15 いちごの日 草莓季！）</summary>' +
+          '<div class="shop-ref-body"><ul>' + sg.konbini.map(k => '<li>' + emphasize(k) + '</li>').join('') + '</ul></div>' +
+        '</details>'
+      );
+    }
     if (sg.hubs && sg.hubs.length) {
       refParts.push(
         '<details class="shop-ref-fold">' +
-          '<summary>🛒 先看今晚去哪裡買（仙台依晚餐時間選店・山形西口24H／東口在地・順路才去・結帳前提醒）</summary>' +
+          '<summary>🛒 先看今晚去哪裡買（仙台分時段・山形西口24H＆門口あじまん・S-PAL山形・順路才去・結帳前提醒）</summary>' +
           '<div class="shop-ref-body"><div class="shop-hubs-grid">' +
             sg.hubs.map(g =>
               '<div class="shop-hub-group"><h4>' + escapeHtml(g.area) + '</h4>' +
@@ -678,8 +687,8 @@
     const bannerHtml = unlocked
       ? ''
       : '<div class="shop-lock-banner">' +
-          '<div><strong>🔒 ' + totalCount + ' 款實拍包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看全部 ' + totalCount + ' 款包裝圖＆放大問店員；未解鎖亦可先點「🖼️ 搜實拍」連網查看。</span></div>' +
-          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看 ' + totalCount + ' 款實拍包裝圖</button>' +
+          '<div><strong>🔒 ' + encCount + ' 款實拍包裝縮圖已加密保護（與訂位憑證共用密碼）</strong><span>解鎖一次即可在超市離線看已加密包裝圖＆放大問店員；全 ' + totalCount + ' 款皆可點「🖼️ 搜實拍」與「🗣️ 日文問店員卡」。</span></div>' +
+          '<button type="button" class="vault-banner-btn" data-vault-open>🔓 解鎖看離線包裝圖</button>' +
         '</div>';
 
     const progressHtml =
@@ -694,15 +703,21 @@
 
     const cardsHtml = '<div class="shop-grid">' + items.map(it => {
       const isDone = shopDone.has(it.id);
-      const thumbHtml = unlocked
-        ? '<button type="button" class="shop-thumb-btn" data-shop-open="' + escapeHtml(it.id) + '" aria-label="放大查看 ' + escapeHtml(it.name) + ' 包裝圖">' +
-            '<span class="shop-thumb-loading" data-shop-loading="' + escapeHtml(it.id) + '">⏳ 解密包裝圖…</span>' +
-            '<img class="shop-thumb-img" data-shop-img="' + escapeHtml(it.id) + '" alt="' + escapeHtml(it.name) + ' 實拍包裝圖" hidden>' +
-          '</button>'
-        : '<div class="shop-locked-placeholder">' +
-            '<span>🔒 解鎖顯示離線包裝圖</span>' +
-            '<button type="button" class="vault-locked-chip" data-vault-open>🔓 輸入密碼解鎖</button>' +
-          '</div>';
+      const hasImg = it.hasEnc !== false;
+      const thumbHtml = !hasImg
+        ? '<div class="shop-locked-placeholder is-v3-new">' +
+            '<span>🆕 V3.0 新增品項</span>' +
+            '<a class="vault-locked-chip" target="_blank" rel="noopener noreferrer" href="' + shopImageSearchUrl(it.jpName) + '">🖼️ 搜最新實拍包裝 ↗</a>' +
+          '</div>'
+        : unlocked
+          ? '<button type="button" class="shop-thumb-btn" data-shop-open="' + escapeHtml(it.id) + '" aria-label="放大查看 ' + escapeHtml(it.name) + ' 包裝圖">' +
+              '<span class="shop-thumb-loading" data-shop-loading="' + escapeHtml(it.id) + '">⏳ 解密包裝圖…</span>' +
+              '<img class="shop-thumb-img" data-shop-img="' + escapeHtml(it.id) + '" alt="' + escapeHtml(it.name) + ' 實拍包裝圖" hidden>' +
+            '</button>'
+          : '<div class="shop-locked-placeholder">' +
+              '<span>🔒 解鎖顯示離線包裝圖</span>' +
+              '<button type="button" class="vault-locked-chip" data-vault-open>🔓 輸入密碼解鎖</button>' +
+            '</div>';
       const tagsHtml =
         (it.top20 ? '<span class="shop-top20-pill">⭐ TOP 20</span>' : '') +
         (it.maybeTag ? '<span class="shop-maybe-pill">' + escapeHtml(it.maybeTag) + '</span>' : '');
@@ -722,7 +737,7 @@
           '<div class="shop-where">🛒 ' + escapeHtml(it.where) + '</div>' +
           '<p class="shop-tip">' + emphasize(it.tip) + '</p>' +
           '<div class="shop-actions">' +
-            '<button type="button" class="shop-ask-btn" data-shop-open="' + escapeHtml(it.id) + '">' + (unlocked ? '🔍 放大＆問店員' : '🗣️ 日文問店員卡') + '</button>' +
+            '<button type="button" class="shop-ask-btn" data-shop-open="' + escapeHtml(it.id) + '">' + (unlocked && hasImg ? '🔍 放大＆問店員' : '🗣️ 日文問店員卡') + '</button>' +
             '<a class="map-link" target="_blank" rel="noopener noreferrer" href="' + shopImageSearchUrl(it.jpName) + '">🖼️ 搜實拍 ↗</a>' +
             (it.map ? '<a class="ext-link" target="_blank" rel="noopener noreferrer" href="' + state.mapUrl(it.map) + '">📍 地圖 ↗</a>' : '') +
           '</div>' +
@@ -733,7 +748,7 @@
     root.innerHTML = alertsHtml + breakfastHtml + refsHtml + bannerHtml + progressHtml + filtersHtml + cardsHtml;
 
     if (unlocked && vault.loadShopImageUrl) {
-      items.forEach(it => {
+      items.filter(it => it.hasEnc !== false).forEach(it => {
         vault.loadShopImageUrl(it.id).then(url => {
           if (token !== shopRenderToken) return;
           const img = root.querySelector('[data-shop-img="' + it.id + '"]');
@@ -778,6 +793,10 @@
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
 
+    if (it.hasEnc === false) {
+      ld.innerHTML = '🆕 V3.0 新增品項（實拍圖已備妥於本機待密碼加密）— 可先點下方「🔍 Google 搜最新實拍包裝 ↗」或直接出示下方日文卡問店員！';
+      return;
+    }
     if (!vault || !vault.isUnlocked()) {
       ld.innerHTML = '🔒 目前未解鎖憑證密碼。<button type="button" class="vault-locked-chip" data-vault-open style="margin-left:6px">🔓 立即解鎖看實拍圖</button>';
       return;
@@ -904,6 +923,10 @@
   }
 
   function openStaffModal(vaultId) {
+    if (it.hasEnc === false) {
+      ld.innerHTML = '🆕 V3.0 新增品項（實拍圖已備妥於本機待密碼加密）— 可先點下方「🔍 Google 搜最新實拍包裝 ↗」或直接出示下方日文卡問店員！';
+      return;
+    }
     if (!vault || !vault.isUnlocked()) {
       openVaultModal(vaultId);
       return;

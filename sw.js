@@ -1,8 +1,8 @@
-/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & 49 V2.0 Local-Eat Shop Precache + Audited Budget v35) */
-const CACHE_NAME = 'tohoku-winter-2027-v35';
+/* Offline-ready Service Worker (Network-First with Cache Fallback + Encrypted Proof & V3.0 Shop Precache + Audited Budget v36) */
+const CACHE_NAME = 'tohoku-winter-2027-v36';
 const VER = '20261227-mail';
 const SHOP_VER = '20261228-v2shop';
-const UI_VER = '20261231-budget2';
+const UI_VER = '20261231-v3shop';
 const PRECACHE_URLS = [
   './',
   './index.html',
